@@ -1,5 +1,2 @@
-import Prototype from "@/components/Prototype";
-
-export default function Page() {
-  return <Prototype />;
-}
+import Landing from "@/components/Landing";
+export default function Page() { return <Landing />; }

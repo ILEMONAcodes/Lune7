@@ -1,18 +1,21 @@
-# Lune7 — frontend prototype
+# Lune7 — frontend application
 
-**Lune7** is one app where Nigerians hold money, pay bills, spend internationally
-and buy digital products — competing on money that is always traceable (live
-status for every transaction, automatic refunds), purpose-based dollar cards, and
-business controls.
+**Lune7** is one app where Nigerians hold money, pay bills, spend
+internationally and buy digital products — competing on money that is always
+traceable (live status for every transaction, automatic refunds),
+purpose-based dollar cards, and honest fees shown before you confirm.
 
-This repository is the **frontend-only interactive prototype** for team review:
-all Phase 1–3 screens from the PRD as real, clickable code. It will become a
-React Native mobile app; for now it is a web app the team can open from a link.
+This repository is the **complete frontend, built fully** — a real Next.js
+application with proper routes, a responsive app shell, and full client-side
+state. It is **frontend only**: there is no backend here. A typed service
+layer (`lib/services/`) runs against a realistic mock adapter by default, so
+every flow works end to end on demo data; set `NEXT_PUBLIC_API_URL` and the
+same screens talk to the real API. See [docs/FRONTEND.md](docs/FRONTEND.md)
+for the contract and endpoint mapping, and
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the system design.
 
-> ⚠️ **Prototype status:** sample data only. No real money, no backend, no
-> partner or licence is signed yet. Fees, rates and balances shown are
-> illustrative. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full
-> system design and regulatory gates.
+> ⚠️ **Preview status:** demo data only — no real money, and no partner or
+> licence is signed yet. Fees, rates and balances are illustrative.
 
 ## Run locally
 
@@ -22,95 +25,102 @@ npm run dev        # http://localhost:3000
 ```
 
 Other scripts: `npm run build`, `npm run start`, `npm run lint`,
-`npm run typecheck`. Requires Node ≥ 20. No environment variables needed.
+`npm run typecheck`. Requires Node ≥ 20. **No environment variables needed**
+for mock mode.
 
-## Deploy a preview on Vercel
+**Demo login:** `adaeze@lune7.app` · PIN `1234` — or tap "Try the live demo"
+on the landing page. Creating a new account works too (OTP is `123456` in
+preview). State persists in your browser; reset it from Profile.
 
-1. Push this repo to GitHub.
-2. In Vercel: **Add New → Project → Import** the repository.
-3. Framework preset: **Next.js** (auto-detected). Root directory: repo root.
-4. No environment variables. Click **Deploy**.
-5. Share the preview URL with the team — it works on desktop and phone browsers.
+## Deploy on Vercel
+
+1. Import the repository in Vercel. Framework preset: **Next.js**.
+2. Root directory: **repo root**. No environment variables for mock mode.
+3. Deploy. To go live against a backend later, set
+   `NEXT_PUBLIC_API_URL=https://api.…` and redeploy — nothing else changes.
 
 ## What's inside
 
-A phone frame centred on a pale mint page, a screen index beside it labelled by
-PRD phase/feature, and a design-notes panel (palette, logo, type, motion and
-money rules). Inside the phone it behaves like the app: bottom navigation,
-bottom sheets, sentence-builder flows, slide-to-confirm with a coin thumb,
-springy motion that honours `prefers-reduced-motion`.
+**Public:** marketing landing (features by phase, traceable-money story,
+honest fees, FAQ), sign-up → OTP → PIN → BVN/NIN KYC with tiered limits,
+sign-in, brand kit page.
 
-**48 screens** (Phases 1–3):
+**The app** (sidebar on desktop, floating bottom nav on phone):
 
-- **Phase 1 · MVP** — splash, onboarding, sign up, OTP, PIN, BVN/NIN KYC +
-  tiers, home wallet, add money, send money (name resolution → sentence-builder
-  amount → fee review → slide-to-send → PIN → receipt + pending variant), bills
-  hub, airtime/data, electricity (meter validation + token receipt), cable TV,
-  history, transaction detail with live-status timeline, categories, referrals,
-  security centre, profile, notifications, empty/error/auto-refund states.
-- **Phase 2** — purpose-based dollar card carousel, create card, card detail
-  (fund/withdraw, freeze frosts the card), card settings, subscriptions with
-  3-day renewal reminders, gift card catalogue/buy/PIN-gated code reveal, my
-  gift cards, eSIM store + compatibility check + install QR/usage, rewards,
-  spending analytics, budgets.
-- **Phase 3** — NGN+USD wallets, USD wallet detail, convert with expiring quote
-  and slide-to-convert coin, gift card selling (locked rate, duplicate/hold
-  states, trade timeline + rejection), live rates + alerts, savings pockets
-  (no interest), bill splitting with oversized-name picker, gadget shop,
-  product detail, order tracking.
+- **Phase 1 · MVP** — NGN wallet with dedicated account number, add money,
+  sentence-builder send flow (name resolution → fee review → slide-to-send →
+  PIN → live-status receipt), bills hub, airtime/data, electricity (meter
+  validation + token receipt), cable TV, history with search/filters,
+  transaction receipts with timeline + support reference, categories,
+  referrals, security centre (biometrics, one active device, limits,
+  sessions, freeze), profile, notifications.
+- **Phase 2** — purpose-based dollar cards (create, fund/withdraw,
+  frost-freeze, per-card limits and settings), subscriptions with 3-day
+  renewal reminders, gift card catalogue/buy/PIN-gated reveal, eSIM store
+  with compatibility check + install QR + usage, rewards, spending
+  analytics, budgets.
+- **Phase 3** — USD wallet, convert on an expiring quote with flipping-coin
+  slide, gift card selling (locked rate, duplicate rejection, review
+  timeline, rejection reasons), live rates + alerts, savings pockets
+  (no interest, said plainly), bill splitting, gadget shop with order
+  tracking.
 
-Phase 4 (international payments, AI assistant, business accounts, developer
-API, merchant marketplace, USDC) is designed-for in the architecture doc but not
-prototyped yet.
+**State is real:** balances change after sends/bills/conversions, pending
+transactions settle, failed bills auto-refund, cards freeze, pockets fill,
+splits collect, orders advance — and it all survives reload. Failure paths
+are demoable: numbers ending `0000` fail at the provider; gift-card codes
+containing `BAD` are rejected in review.
+
+PWA-ready (manifest, icons, theme colour), SEO/OG metadata, SVG/CSS only —
+no binary assets.
 
 ## Design system
 
-Green on white. The numeral **7 is the logo**: its top bar is a crescent moon
-(Lune), split two-tone with a sweeping tail. Wordmark is title case **Lune7**,
+Green on white. The numeral **7 is the logo**: its top bar is a crescent
+moon, split two-tone with a sweeping tail. Wordmark is title case **Lune7**,
 never all caps.
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| Deep Lune | `#063F2E` | Hero/balance card, logo, selected pills |
+| Deep Lune | `#063F2E` | Logo, balance card, selected pills |
 | Primary | `#0B6B45` | CTAs, links (AA contrast on white) |
-| Vivid | `#00A86B` | Accents, charts, icons |
+| Vivid | `#00A86B` | Accents, charts, logo tail |
 | Lime | `#B7F04A` | Sticker fills only — never text on white |
-| Mint | `#E7F6EE` / `#F2FAF5` | Tile fills, washes, page ground |
+| Mint | `#E7F6EE` / `#F2FAF5` | Tile fills, washes |
 | Ink | `#07150F` | Primary text |
 
-Money rules on every screen: fees/rates before confirm, recipient/meter name
-verified before payment, pending/successful/failed/reversed states (timeouts
-stay pending), receipt + support reference on everything, automatic refunds on
-provider-confirmed failures. Amounts are oversized with smaller grey kobo/cents
-and tabular numerals.
+Money rules on every screen: fees/rates before confirm, recipient/meter
+name verified before payment, pending/successful/failed/reversed states
+(timeouts stay pending), receipt + support reference on everything,
+automatic refunds on provider-confirmed failures. Amounts are oversized
+with smaller grey kobo/cents and tabular numerals. Springy motion honours
+`prefers-reduced-motion`.
 
 ## Repo structure
 
 ```
-app/                  Next.js App Router: layout, page, globals.css, icon.svg
-components/
-  Prototype.tsx       Shell: screen index + phone frame + design notes
-  Logo.tsx            Crescent-seven mark, wordmark, app icon (SVG only)
-  ui.tsx              Shared primitives: sheets, PIN pad, slide-to-confirm, rows…
-  screens-phase1.tsx  MVP screens
-  screens-phase2.tsx  Cards, gift cards, eSIM, rewards, analytics, budgets
-  screens-phase3.tsx  USD wallet, convert, selling, pockets, split, shop
+app/                  Routes: landing, auth, /app/* product, /brand, manifest
+components/           Landing, Auth, Shell, Dashboard, Send, Bills, History,
+                      Cards, GiftEsim, Money, Account, ui primitives, Logo
 lib/
-  types.ts            Screen ids and navigation types
-  data.ts             Screen index + Nigerian sample data
-  format.ts           ₦/$ formatting, sample FX rate
+  domain.ts           Types (integer minor units) + catalogues
+  format.ts           ₦/$ formatting
+  services/           Typed contract + mock adapter + HTTP adapter + seed
 docs/
-  ARCHITECTURE.md     Full system architecture (backend, ledger, partners, regulation)
+  FRONTEND.md         Service contract, endpoint map, demo notes
+  ARCHITECTURE.md     Full system architecture (backend, ledger, partners)
+  BRAND.md            Logo kit and usage rules
+public/brand/         Logo SVGs, lockups, app icon, design tokens
 ```
-
-No binary assets — SVG/CSS only — so the repo stays light and reviewable.
 
 ## Next steps
 
-1. Team review of this prototype; collect reactions per screen/phase.
-2. Full logo kit (lockups, favicon/app-icon set, usage guide) once the mark is
-   approved; trademark/company-name clearance for "Lune7".
-3. Retain a fintech lawyer; settle the licensing route (partner bank/MMO first).
-4. Provider sandboxes (two per category) and OpenAPI contracts.
-5. Backend: FastAPI modular monolith + PostgreSQL ledger (see architecture doc).
-6. React Native app reusing these design tokens, components and flows.
+1. Team review of this frontend; collect reactions per flow.
+2. Backend team implements the `Lune7Services` contract
+   ([docs/FRONTEND.md](docs/FRONTEND.md)) — FastAPI + PostgreSQL ledger per
+   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — then set
+   `NEXT_PUBLIC_API_URL`.
+3. Fintech lawyer + licensing route (partner bank/MMO first); provider
+   sandboxes two per category.
+4. Trademark/company-name clearance for "Lune7"; outline the wordmark.
+5. React Native app reusing these tokens, components and flows.
