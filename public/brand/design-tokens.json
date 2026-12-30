@@ -1,0 +1,27 @@
+{
+  "color": {
+    "ink": "#07150F",
+    "deepLune": "#063F2E",
+    "primary": "#0B6B45",
+    "vivid": "#00A86B",
+    "bright": "#16C784",
+    "lime": "#B7F04A",
+    "mint": "#E7F6EE",
+    "mintWash": "#F2FAF5",
+    "white": "#FFFFFF",
+    "hairline": "#E3EEE7"
+  },
+  "radius": {
+    "card": 24,
+    "sheet": 32,
+    "pill": 999
+  },
+  "motion": {
+    "springMs": [
+      250,
+      500
+    ],
+    "easing": "cubic-bezier(.34,1.56,.64,1)"
+  },
+  "wordmark": "Lune7 (title case, never all caps)"
+}
