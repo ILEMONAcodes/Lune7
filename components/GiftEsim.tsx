@@ -7,6 +7,14 @@ import { Banner, EmptyState, Field, PageHead, PinSheet, ProgressBar, StatusPill,
 import { dateTime, money, ngn, parseAmount, usdFull } from "@/lib/format";
 import { ESIM_DESTINATIONS, GIFT_BRANDS } from "@/lib/domain";
 import { services } from "@/lib/services";
+import { Mascot, Sticker } from "./Mascot";
+
+const BRAND_GLYPH: Record<string, string> = {
+  Apple: "A", Amazon: "a", Steam: "◉", PlayStation: "△", Netflix: "N",
+  Xbox: "X", "Google Play": "▶", Sephora: "S",
+};
+const DEST_GLYPH: Record<string, string> = { GB: "♛", US: "★", AE: "☾", GH: "✦", ZA: "◆", CA: "❄" };
+const STICKER_TONES = ["lime", "gold", "mint", "deep"] as const;
 
 export function GiftCardsHub() {
   const state = useAppState();
@@ -23,8 +31,16 @@ export function GiftCardsHub() {
           <Link href="/app/gift-cards/my" className="btn btn-ghost btn-sm">My gift cards ({state.giftCards.filter((g) => g.status === "active").length})</Link>
           <Link href="/app/gift-cards/sell" className="btn btn-sm">Sell a gift card</Link>
         </div>} />
+      <div className="card card-mint" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", marginBottom: 18, border: "2px solid var(--outline)", boxShadow: "0 5px 0 rgba(6,63,46,.9)" }}>
+        <Mascot mood="coin" size={72} />
+        <div style={{ flex: "1 1 200px", minWidth: 0 }}>
+          <p className="sentence-head" style={{ fontSize: "clamp(19px,5vw,26px)" }}>Pick a brand, <span className="blank">lock the rate</span></p>
+          <p style={{ color: "#3E5B4C", marginTop: 4, lineHeight: 1.5 }}>Codes stay hidden until your PIN says otherwise.</p>
+        </div>
+        <Sticker tone="gold" rotate={4}>PIN-gated reveal</Sticker>
+      </div>
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 18 }}>
-        <input className="input" style={{ flex: "1 1 220px", background: "var(--wash)", borderColor: "transparent" }}
+        <input className="input" style={{ flex: "1 1 220px" }}
           placeholder="Search brands" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search gift card brands" />
         <div className="chip-row" role="group" aria-label="Filter by category">
           {categories.map((c) => <button key={c} type="button" className={`chip${category === c ? " active" : ""}`} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>)}
@@ -34,11 +50,13 @@ export function GiftCardsHub() {
         ? <EmptyState title="No brands match" body="Try another search or category." />
         : (
           <div className="grid grid-4">
-            {brands.map((b) => (
-              <Link key={b.name} href={`/app/gift-cards/buy?brand=${encodeURIComponent(b.name)}`} className="action-tile" aria-label={`Buy ${b.name} gift card`}>
-                <span className="tile-icon" style={{ background: b.colour, color: "#fff" }} aria-hidden>{b.name[0]}</span>
-                {b.name}
+            {brands.map((b, i) => (
+              <Link key={b.name} href={`/app/gift-cards/buy?brand=${encodeURIComponent(b.name)}`} className="action-tile" aria-label={`Buy ${b.name} gift card`} style={{ minHeight: 168 }}>
+                <span aria-hidden style={{ position: "absolute", right: -6, bottom: -34, fontSize: 110, lineHeight: 1, fontWeight: 900, color: b.colour, opacity: 0.14, pointerEvents: "none" }}>{BRAND_GLYPH[b.name] ?? b.name[0]}</span>
+                <span className="tile-icon" style={{ background: b.colour, color: "#fff", width: "clamp(48px,13vw,64px)", height: "clamp(48px,13vw,64px)", borderRadius: 20, fontSize: "clamp(24px,7vw,32px)", fontWeight: 900 }} aria-hidden>{BRAND_GLYPH[b.name] ?? b.name[0]}</span>
+                <span style={{ fontSize: 18 }}>{b.name}</span>
                 <small>{b.country} · {b.category}<br />Buy rate ₦{b.rate.toLocaleString()}/$</small>
+                <span style={{ marginTop: "auto" }}><Sticker tone={STICKER_TONES[i % 4]} rotate={i % 2 ? 3 : -4}>{b.category}</Sticker></span>
               </Link>
             ))}
           </div>
@@ -48,6 +66,7 @@ export function GiftCardsHub() {
           <div className="section-title" style={{ marginTop: 0 }}><h2>Your sales</h2><Link href="/app/rates">Live rates →</Link></div>
           {state.trades.map((t) => (
             <Link key={t.id} href={`/app/gift-cards/trades/${t.id}`} className="tx-row">
+              <span className="tx-icon credit" aria-hidden>{BRAND_GLYPH[t.brand] ?? "▤"}</span>
               <span className="tx-main">
                 <span className="tx-title">{t.brand} ${t.faceMinor / 100}</span>
                 <span className="tx-detail">{t.reference} · {dateTime(t.createdAt)}</span>
@@ -90,6 +109,14 @@ export function GiftBuy({ initialBrand }: { initialBrand?: string }) {
       <PageHead title="Buy a gift card" sub="The code is encrypted and revealed only to you, after your PIN." />
       {error && <Banner tone="error">{error}</Banner>}
       <section className="card">
+        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", marginBottom: 18 }}>
+          <span className="tile-icon" aria-hidden style={{ width: 72, height: 72, borderRadius: 24, display: "grid", placeItems: "center", background: b.colour, color: "#fff", border: "2.5px solid var(--outline)", boxShadow: "0 5px 0 rgba(6,63,46,.9)", fontSize: 36, fontWeight: 900 }}>{BRAND_GLYPH[b.name] ?? b.name[0]}</span>
+          <div style={{ flex: "1 1 180px", minWidth: 0 }}>
+            <p className="sentence-head" style={{ fontSize: "clamp(20px,5.5vw,27px)" }}>I want <span className="blank">{usdFull(faceMinor)}</span> of {brand}</p>
+            <p style={{ color: "var(--muted)", marginTop: 4 }}>{b.country} · {b.category} · ₦{b.rate.toLocaleString()}/$</p>
+          </div>
+          <Mascot mood="calm" size={64} />
+        </div>
         <Field label="Brand">
           <select className="input" value={brand} onChange={(e) => setBrand(e.target.value)}>
             {GIFT_BRANDS.map((x) => <option key={x.name} value={x.name}>{x.name} ({x.country}) — ₦{x.rate.toLocaleString()}/$</option>)}
@@ -106,7 +133,8 @@ export function GiftBuy({ initialBrand }: { initialBrand?: string }) {
         <Field label="Or a custom amount ($)">
           <input className="input" inputMode="decimal" placeholder="e.g. 75" value={custom} onChange={(e) => setCustom(e.target.value)} />
         </Field>
-        <div className="card card-mint" style={{ boxShadow: "none", marginBottom: 16 }}>
+        <div className="card card-mint" style={{ border: "2px solid var(--outline)", boxShadow: "0 4px 0 rgba(6,63,46,.9)", marginBottom: 16, position: "relative" }}>
+          <span style={{ position: "absolute", top: -14, right: 14 }}><Sticker tone="lime" rotate={3}>You pay {ngn(costMinor)}</Sticker></span>
           <div className="kv"><span>Card value</span><span>{usdFull(faceMinor)} · {b.country}</span></div>
           <div className="kv"><span>Rate</span><span>₦{b.rate.toLocaleString()}/$</span></div>
           <div className="kv"><span>You pay</span><span>{money(costMinor, "NGN")}</span></div>
@@ -149,7 +177,8 @@ export function MyGiftCards({ revealId }: { revealId?: string }) {
       ) : (
         <div className="grid grid-2">
           {state.giftCards.map((g) => (
-            <section key={g.id} className="card" aria-label={`${g.brand} gift card`}>
+            <section key={g.id} className="card" aria-label={`${g.brand} gift card`} style={{ border: "2px solid var(--outline)", boxShadow: "0 5px 0 rgba(6,63,46,.9)", position: "relative", overflow: "hidden" }}>
+              <span aria-hidden style={{ position: "absolute", right: -4, top: -30, fontSize: 120, lineHeight: 1, fontWeight: 900, color: "var(--primary)", opacity: 0.1, pointerEvents: "none" }}>{BRAND_GLYPH[g.brand] ?? "▤"}</span>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                 <div>
                   <h2 style={{ fontSize: 20 }}>{g.brand}</h2>
@@ -160,10 +189,20 @@ export function MyGiftCards({ revealId }: { revealId?: string }) {
                   <StatusPill status={g.status} />
                 </div>
               </div>
-              <div className="card card-mint" style={{ boxShadow: "none", textAlign: "center", margin: "16px 0" }}>
-                {revealed[g.id]
-                  ? <p style={{ fontSize: 20, fontWeight: 800, letterSpacing: "0.08em", fontVariantNumeric: "tabular-nums" }}>{revealed[g.id]}</p>
-                  : <p style={{ fontSize: 20, fontWeight: 800, letterSpacing: "0.2em", color: "var(--muted)" }}>••••-••••-••••</p>}
+              <div className="card card-mint" style={{ border: "2px dashed var(--primary)", boxShadow: "none", textAlign: "center", margin: "16px 0", position: "relative" }}>
+                {revealed[g.id] ? (
+                  <>
+                    <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}><Mascot mood="celebrate" size={72} /></div>
+                    <Sticker tone="lime" rotate={-3}>Only you can see this</Sticker>
+                    <p style={{ fontSize: "clamp(17px,5vw,22px)", fontWeight: 900, letterSpacing: "0.06em", fontVariantNumeric: "tabular-nums", marginTop: 10, overflowWrap: "anywhere" }}>{revealed[g.id]}</p>
+                  </>
+                ) : (
+                  <>
+                    <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}><Mascot mood="sleep" size={64} /></div>
+                    <p style={{ fontSize: 20, fontWeight: 800, letterSpacing: "0.2em", color: "var(--muted)" }}>••••-••••-••••</p>
+                    <p style={{ color: "#3E5B4C", fontSize: 13.5, marginTop: 6, fontWeight: 650 }}>Sleeping until your PIN wakes it</p>
+                  </>
+                )}
               </div>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 {!revealed[g.id] && <button type="button" className="btn btn-sm" onClick={() => setPinFor(g.id)}>Reveal with PIN</button>}
@@ -219,6 +258,11 @@ export function GiftSell() {
       <PageHead title="Sell a gift card" sub="The rate locks while you submit. A reviewer verifies the code — approval pays straight into your naira wallet." />
       {error && <Banner tone="error">{error}</Banner>}
       <section className="card">
+        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", marginBottom: 18 }}>
+          <Mascot mood="coin" size={68} />
+          <p className="sentence-head" style={{ flex: "1 1 200px", minWidth: 0, fontSize: "clamp(20px,5.5vw,27px)" }}>Sell my <span className="blank">{brand}</span> card, fairly</p>
+          <Sticker tone="mint" rotate={3}>Review timeline shown</Sticker>
+        </div>
         <Field label="Brand">
           <select className="input" value={brand} onChange={(e) => { setBrand(e.target.value); setQuote(null); }}>
             {GIFT_BRANDS.map((x) => <option key={x.name} value={x.name}>{x.name} ({x.country})</option>)}
@@ -234,7 +278,10 @@ export function GiftSell() {
           </button>
         ) : (
           <>
-            <div className="card card-mint" style={{ boxShadow: "none", marginBottom: 16 }}>
+            <div className="card card-mint" style={{ border: "2px solid var(--outline)", boxShadow: "0 4px 0 rgba(6,63,46,.9)", marginBottom: 16, position: "relative" }}>
+              <span style={{ position: "absolute", top: -15, right: 12 }} aria-live="polite">
+                <Sticker tone={left > 0 ? "lime" : "gold"} rotate={left > 0 ? -3 : 3}>{left > 0 ? `Locked · ${left}s left` : "Rate expired"}</Sticker>
+              </span>
               <div className="kv"><span>Locked rate</span><span>₦{quote.rate.toLocaleString()}/$</span></div>
               <div className="kv"><span>You receive on approval</span><span style={{ fontSize: 19 }}>{money(quote.payoutMinor, "NGN")}</span></div>
               <div className="kv"><span>Rate locked for</span><span aria-live="polite">{left > 0 ? `${left}s` : "expired"}</span></div>
@@ -278,7 +325,13 @@ export function TradeDetail({ id }: { id: string }) {
       <PageHead title={`${trade.brand} gift card sale`} action={<Link href="/app/gift-cards" className="btn btn-ghost btn-sm">← Gift cards</Link>} />
       <section className="card">
         <div style={{ textAlign: "center", paddingBottom: 18 }}>
-          <p className="display-num" style={{ "--dn": "40px" } as CSSProperties}>{money(trade.payoutMinor, "NGN")}</p>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}>
+            <Mascot mood={trade.status === "paid" ? "celebrate" : trade.status === "rejected" ? "sleep" : "calm"} size={84} />
+          </div>
+          <Sticker tone={trade.status === "paid" ? "lime" : trade.status === "rejected" ? "gold" : "mint"} rotate={-3}>
+            {trade.status === "paid" ? "Paid ✓" : trade.status === "rejected" ? "Reason given, never silent" : "Locked rate honoured"}
+          </Sticker>
+          <p className="display-num" style={{ "--dn": "40px", marginTop: 14 } as CSSProperties}>{money(trade.payoutMinor, "NGN")}</p>
           <p style={{ color: "var(--muted)", marginTop: 6 }}>${trade.faceMinor / 100} at locked ₦{trade.rate.toLocaleString()}/$</p>
           <div style={{ marginTop: 12 }}><StatusPill status={trade.status} /></div>
           {trade.status === "in-review" && <Banner>A reviewer is verifying this code. Most trades finish within minutes — we will notify you either way.</Banner>}
@@ -317,11 +370,15 @@ export function Rates() {
         action={<button type="button" className="btn btn-ghost btn-sm" onClick={() => setTick((t) => t + 1)}>↻ Refresh rate</button>} />
       <div className="grid grid-2" style={{ alignItems: "start" }}>
         <section className="balance-card" aria-label="USD NGN rate">
+          <span className="balance-sticker"><Sticker tone="lime" rotate={4}>Live-ish preview</Sticker></span>
           <div className="balance-label">USD / NGN · indicative preview rate</div>
           <p className="display-num" style={{ "--dn": "52px", marginTop: 12, fontVariantNumeric: "tabular-nums" } as CSSProperties}>
             ₦{live.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </p>
-          <p style={{ color: "#bfe6d2", marginTop: 8 }}>Conversions lock this rate inside an expiring quote, fee included.</p>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", position: "relative", zIndex: 1 }}>
+            <Mascot mood="coin" size={64} />
+            <p style={{ color: "#bfe6d2", flex: "1 1 180px", lineHeight: 1.55 }}>Conversions lock this rate inside an expiring quote, fee included.</p>
+          </div>
           <div className="balance-actions">
             <Link href="/app/convert" className="btn btn-lime btn-sm">Convert now ⇄</Link>
             <Link href="/app/gift-cards/sell" className="btn btn-sm" style={{ background: "rgba(255,255,255,0.16)" }}>Sell a gift card</Link>
@@ -329,19 +386,31 @@ export function Rates() {
         </section>
         <section className="card" aria-label="Gift card buy rates">
           <h2 style={{ fontSize: 19, marginBottom: 12 }}>Gift card buy rates</h2>
-          {GIFT_BRANDS.map((b) => (
-            <div key={b.name} className="kv"><span>{b.name} ({b.country})</span><span>₦{b.rate.toLocaleString()}/$</span></div>
+          {GIFT_BRANDS.map((b, i) => (
+            <div key={b.name} className="kv">
+              <span style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                <span className="tx-icon" aria-hidden style={{ width: 40, height: 40, borderRadius: 14, fontSize: 18, background: i % 3 === 1 ? "var(--lime)" : i % 3 === 2 ? "var(--pastel-gold)" : "var(--pastel-1)" }}>{BRAND_GLYPH[b.name] ?? b.name[0]}</span>
+                <span>{b.name} ({b.country})</span>
+              </span>
+              <span>₦{b.rate.toLocaleString()}/$</span>
+            </div>
           ))}
         </section>
       </div>
 
       <section className="card" style={{ marginTop: 18 }} aria-label="Rate alerts">
-        <h2 style={{ fontSize: 19, marginBottom: 14 }}>Rate alerts</h2>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
+          <h2 style={{ fontSize: 19 }}>Rate alerts</h2>
+          <Sticker tone="gold" rotate={-3}>We tap you when it crosses</Sticker>
+        </div>
         {error && <Banner tone="error">{error}</Banner>}
         {state.rateAlerts.length === 0 && <p style={{ color: "var(--muted)", marginBottom: 14 }}>No alerts yet.</p>}
         {state.rateAlerts.map((a) => (
-          <div key={a.id} className="kv">
-            <span>USD/NGN {a.direction} ₦{a.rate.toLocaleString()} {a.active && live > a.rate && a.direction === "above" ? "· triggered ✓" : ""}</span>
+          <div key={a.id} className="kv" style={{ background: a.active ? "var(--pastel-1)" : "var(--wash)", border: "2px solid var(--outline)", borderRadius: 20, padding: "12px 14px", marginBottom: 10, boxShadow: "0 3px 0 rgba(6,63,46,.9)" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", color: "var(--ink)", fontWeight: 650 }}>
+              <Sticker tone={a.direction === "above" ? "lime" : "mint"} rotate={-2}>{a.direction === "above" ? "↗ above" : "↘ below"}</Sticker>
+              <span>USD/NGN {a.direction} ₦{a.rate.toLocaleString()} {a.active && live > a.rate && a.direction === "above" ? "· triggered ✓" : ""}</span>
+            </span>
             <span style={{ display: "flex", gap: 10, alignItems: "center" }}>
               <Toggle label={`Alert ${a.direction} ${a.rate}`} checked={a.active} onChange={() => services.account.toggleRateAlert(a.id)} />
               <button type="button" className="chip" onClick={() => services.account.deleteRateAlert(a.id)}>Delete</button>
@@ -379,11 +448,20 @@ export function EsimStore() {
   return (
     <div>
       <PageHead title="eSIM store" sub="Data ready before you land. We check your phone supports eSIM before you pay — not after." />
+      <div className="card card-mint" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", marginBottom: 18, border: "2px solid var(--outline)", boxShadow: "0 5px 0 rgba(6,63,46,.9)" }}>
+        <Mascot mood="wave" size={72} />
+        <div style={{ flex: "1 1 200px", minWidth: 0 }}>
+          <p className="sentence-head" style={{ fontSize: "clamp(19px,5vw,26px)" }}>Land with <span className="blank">data already on</span></p>
+          <p style={{ color: "#3E5B4C", marginTop: 4, lineHeight: 1.5 }}>Compatibility checked before you pay — not after.</p>
+        </div>
+        <Sticker tone="lime" rotate={-4}>No airport SIM queue</Sticker>
+      </div>
       {state.esims.length > 0 && (
         <section className="card" style={{ marginBottom: 20 }} aria-label="My eSIMs">
           <h2 style={{ fontSize: 19, marginBottom: 8 }}>My eSIMs</h2>
           {state.esims.map((e) => (
             <Link key={e.id} href={`/app/esim/${e.id}`} className="tx-row">
+              <span className="tx-icon credit" aria-hidden>◉</span>
               <span className="tx-main">
                 <span className="tx-title">{e.country} · {e.plan}</span>
                 <span className="tx-detail">{Math.round(e.dataUsedMb / 102.4) / 10}GB of {Math.round(e.dataTotalMb / 102.4) / 10}GB used</span>
@@ -393,17 +471,19 @@ export function EsimStore() {
           ))}
         </section>
       )}
-      <input className="input" style={{ background: "var(--wash)", borderColor: "transparent", marginBottom: 18 }}
+      <input className="input" style={{ marginBottom: 18 }}
         placeholder="Search destinations" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search eSIM destinations" />
       {dests.length === 0
         ? <EmptyState title="No destinations match" body="Try another country — new destinations are added regularly." />
         : (
           <div className="grid grid-3">
-            {dests.map((d) => (
-              <Link key={d.code} href={`/app/esim/buy?country=${encodeURIComponent(d.country)}`} className="action-tile" aria-label={`Buy eSIM for ${d.country}`}>
-                <span className="tile-icon" aria-hidden>{d.code}</span>
-                {d.country}
-                <small>From {money(d.fromMinor, "NGN")} · {d.plans[0].label}</small>
+            {dests.map((d, i) => (
+              <Link key={d.code} href={`/app/esim/buy?country=${encodeURIComponent(d.country)}`} className="action-tile" aria-label={`Buy eSIM for ${d.country}`} style={{ minHeight: 172 }}>
+                <span aria-hidden style={{ position: "absolute", right: -4, bottom: -38, fontSize: 118, lineHeight: 1, fontWeight: 900, color: "var(--primary)", opacity: 0.13, pointerEvents: "none" }}>{DEST_GLYPH[d.code] ?? d.code}</span>
+                <span className="tile-icon" aria-hidden style={{ width: "clamp(52px,14vw,68px)", height: "clamp(52px,14vw,68px)", borderRadius: 22, fontSize: "clamp(24px,7vw,34px)", fontWeight: 900 }}>{DEST_GLYPH[d.code] ?? d.code}</span>
+                <span style={{ fontSize: 18 }}>{d.country}</span>
+                <small>{d.code} · From {money(d.fromMinor, "NGN")}<br />{d.plans[0].label}</small>
+                <span style={{ marginTop: "auto" }}><Sticker tone={STICKER_TONES[i % 4]} rotate={i % 2 ? 3 : -4}>from {money(d.fromMinor, "NGN")}</Sticker></span>
               </Link>
             ))}
           </div>
@@ -444,6 +524,14 @@ export function EsimBuy({ initialCountry }: { initialCountry?: string }) {
       <PageHead title="Buy an eSIM" sub="Compatibility first, payment second — in that order, always." />
       {error && <Banner tone="error">{error}</Banner>}
       <section className="card">
+        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", marginBottom: 18 }}>
+          <span aria-hidden style={{ width: 72, height: 72, borderRadius: 24, display: "grid", placeItems: "center", background: "var(--pastel-gold)", border: "2.5px solid var(--outline)", boxShadow: "0 5px 0 rgba(6,63,46,.9)", fontSize: 38, fontWeight: 900, color: "var(--deep)" }}>{DEST_GLYPH[dest.code] ?? dest.code}</span>
+          <div style={{ flex: "1 1 180px", minWidth: 0 }}>
+            <p className="sentence-head" style={{ fontSize: "clamp(20px,5.5vw,27px)" }}>Data for <span className="blank">{country}</span>, please</p>
+            <p style={{ color: "var(--muted)", marginTop: 4 }}>{plan.label} · {money(plan.priceMinor, "NGN")}</p>
+          </div>
+          <Mascot mood="wave" size={64} />
+        </div>
         <Field label="Destination">
           <select className="input" value={country} onChange={(e) => {
             setCountry(e.target.value);
@@ -456,8 +544,11 @@ export function EsimBuy({ initialCountry }: { initialCountry?: string }) {
           <div className="grid grid-keep-2">
             {dest.plans.map((p) => (
               <button key={p.label} type="button" className="action-tile" aria-pressed={planLabel === p.label}
-                style={planLabel === p.label ? { outline: "3px solid var(--vivid)" } : undefined} onClick={() => setPlanLabel(p.label)}>
-                {p.label}<small>{money(p.priceMinor, "NGN")}</small>
+                style={planLabel === p.label ? { outline: "3px solid var(--vivid)", outlineOffset: 2 } : undefined} onClick={() => setPlanLabel(p.label)}>
+                <span aria-hidden style={{ fontSize: 30, lineHeight: 1 }}>◉</span>
+                {p.label}
+                <small>{money(p.priceMinor, "NGN")}</small>
+                {planLabel === p.label && <span><Sticker tone="lime" rotate={-3}>Chosen ✓</Sticker></span>}
               </button>
             ))}
           </div>
@@ -510,14 +601,20 @@ export function EsimDetail({ id }: { id: string }) {
   return (
     <div style={{ maxWidth: 640, margin: "0 auto" }}>
       <PageHead title={`${esim.country} eSIM`} sub={esim.plan} action={<Link href="/app/esim" className="btn btn-ghost btn-sm">← eSIM store</Link>} />
-      <section className="card" style={{ textAlign: "center" }}>
-        <StatusPill status={esim.status} />
+      <section className="card" style={{ textAlign: "center", border: "2px solid var(--outline)", boxShadow: "0 5px 0 rgba(6,63,46,.9)" }}>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <Mascot mood={esim.status === "active" ? "celebrate" : "wave"} size={76} />
+          <div style={{ display: "grid", gap: 8, justifyItems: "center" }}>
+            <StatusPill status={esim.status} />
+            <Sticker tone="lime" rotate={-3}>Scan me on Wi-Fi</Sticker>
+          </div>
+        </div>
         <div style={{ margin: "22px 0" }}><QrPattern seed={esim.activationCode} /></div>
         <p style={{ color: "var(--muted)", lineHeight: 1.6, maxWidth: 420, margin: "0 auto" }}>
           On your phone: Settings → Mobile Data → Add eSIM → scan this code.
           Install on Wi-Fi before you travel; it activates when it first connects abroad.
         </p>
-        <div className="card card-mint" style={{ boxShadow: "none", margin: "18px 0", wordBreak: "break-all", fontVariantNumeric: "tabular-nums" }}>
+        <div className="card card-mint" style={{ border: "2px dashed var(--primary)", boxShadow: "none", margin: "18px 0", wordBreak: "break-all", fontVariantNumeric: "tabular-nums", fontWeight: 700 }}>
           {esim.activationCode}
         </div>
         <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>

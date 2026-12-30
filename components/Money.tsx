@@ -7,6 +7,10 @@ import { Banner, EmptyState, Field, PageHead, PinSheet, ProgressBar, Segmented, 
 import { dateTime, money, ngn, parseAmount } from "@/lib/format";
 import { GADGETS, PEOPLE, type Currency } from "@/lib/domain";
 import { services } from "@/lib/services";
+import { Mascot, Sticker } from "./Mascot";
+
+const PASTELS = ["var(--pastel-1)", "var(--pastel-3)", "var(--pastel-gold)", "var(--pastel-2)"];
+const STICKER_TONES = ["lime", "gold", "mint", "deep"] as const;
 
 /* ---------------- Savings pockets ---------------- */
 export function Pockets() {
@@ -19,17 +23,27 @@ export function Pockets() {
         <EmptyState title="No pockets yet" body="Rent, school fees, travel, emergencies — give the goal a name and watch it fill." action={<Link href="/app/pockets/new" className="btn btn-sm">Create a pocket</Link>} />
       ) : (
         <div className="grid grid-2">
-          {state.pockets.map((p) => (
-            <Link key={p.id} href={`/app/pockets/${p.id}`} className="card" style={{ color: "var(--ink)", display: "block" }} aria-label={`Open ${p.name} pocket`}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-                <h2 style={{ fontSize: 20 }}>☾ {p.name}</h2>
-                <span style={{ fontWeight: 800, color: "var(--primary)" }}>{Math.min(100, Math.round((p.savedMinor / p.goalMinor) * 100))}%</span>
-              </div>
-              <p className="display-num" style={{ "--dn": "28px", margin: "12px 0 4px" } as CSSProperties}>{money(p.savedMinor, p.currency)}</p>
-              <p style={{ color: "var(--muted)", marginBottom: 14 }}>of {money(p.goalMinor, p.currency)} goal · auto-save {p.autoPaused ? "paused" : p.autoSave}</p>
-              <ProgressBar value={(p.savedMinor / p.goalMinor) * 100} label={`${p.name} progress`} />
+          {state.pockets.map((p, i) => {
+            const pct = Math.min(100, Math.round((p.savedMinor / p.goalMinor) * 100));
+            return (
+            <Link key={p.id} href={`/app/pockets/${p.id}`} className="jar" style={{ color: "var(--ink)", display: "block", padding: "clamp(16px,5vw,22px)" }} aria-label={`Open ${p.name} pocket, ${pct}% of goal`}>
+              <span className="jar-fill" style={{ height: `${pct}%` }} aria-hidden />
+              <span style={{ position: "relative", display: "block" }}>
+                <span style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
+                  <span style={{ fontSize: 20, fontWeight: 850 }}>☾ {p.name}</span>
+                  <Sticker tone={pct >= 100 ? "lime" : STICKER_TONES[i % 4]} rotate={i % 2 ? 3 : -4}>{pct}% full</Sticker>
+                </span>
+                <span className="display-num" style={{ "--dn": "30px", display: "block", margin: "14px 0 4px" } as CSSProperties}>{money(p.savedMinor, p.currency)}</span>
+                <span style={{ display: "block", color: "#3E5B4C", fontWeight: 600, marginBottom: 14 }}>of {money(p.goalMinor, p.currency)} goal · auto-save {p.autoPaused ? "paused" : p.autoSave}</span>
+                <ProgressBar value={(p.savedMinor / p.goalMinor) * 100} label={`${p.name} progress`} />
+                <span style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 14 }}>
+                  <Mascot mood={pct >= 100 ? "celebrate" : pct >= 50 ? "coin" : "calm"} size={52} />
+                  <span style={{ fontWeight: 700, color: "var(--deep)" }}>{pct >= 100 ? "Jar full — goal reached" : pct >= 50 ? "More than halfway there" : "Every top-up counts"}</span>
+                </span>
+              </span>
             </Link>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
@@ -59,6 +73,14 @@ export function CreatePocket() {
       <PageHead title="Create a pocket" sub="Name the goal, set the target. No interest, no lock-in — just money kept aside on purpose." />
       {error && <Banner tone="error">{error}</Banner>}
       <section className="card">
+        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", marginBottom: 18 }}>
+          <Mascot mood="calm" size={68} />
+          <div style={{ flex: "1 1 200px", minWidth: 0 }}>
+            <p className="sentence-head" style={{ fontSize: "clamp(20px,5.5vw,27px)" }}>I am saving for <span className="blank">{name.trim() || "…"}</span></p>
+            <p style={{ color: "var(--muted)", marginTop: 4 }}>Watch the jar fill, top-up by top-up.</p>
+          </div>
+          <Sticker tone="mint" rotate={3}>No lock-in</Sticker>
+        </div>
         <Field label="Pocket name"><input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Rent, School fees, London trip" maxLength={40} /></Field>
         <div className="chip-row" style={{ marginBottom: 16 }}>
           {["Rent", "School fees", "Travel", "Emergency", "New phone"].map((n) => (
@@ -116,9 +138,18 @@ export function PocketDetail({ id }: { id: string }) {
       <PageHead title={`☾ ${pocket.name}`} action={<Link href="/app/pockets" className="btn btn-ghost btn-sm">← Pockets</Link>} />
       {error && <Banner tone="error">{error}</Banner>}
       <section className="balance-card" aria-label="Pocket balance">
-        <div className="balance-label">Saved so far · no interest, plainly</div>
-        <p className="display-num" style={{ "--dn": "48px", marginTop: 10 } as CSSProperties}>{money(pocket.savedMinor, pocket.currency)}</p>
-        <p style={{ color: "#bfe6d2", marginTop: 6 }}>of {money(pocket.goalMinor, pocket.currency)} goal · {pct}% there</p>
+        <div style={{ display: "flex", gap: 18, flexWrap: "wrap", alignItems: "center", position: "relative", zIndex: 1 }}>
+          <div className="jar" aria-hidden style={{ width: 104, height: 132, flex: "none", background: "rgba(255,255,255,.92)" }}>
+            <span className="jar-fill" style={{ height: `${pct}%`, opacity: 0.85 }} />
+            <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: 40, color: "var(--deep)" }}>☾</span>
+          </div>
+          <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+            <div className="balance-label">Saved so far · no interest, plainly</div>
+            <p className="display-num" style={{ "--dn": "48px", marginTop: 10 } as CSSProperties}>{money(pocket.savedMinor, pocket.currency)}</p>
+            <p style={{ color: "#bfe6d2", marginTop: 6 }}>of {money(pocket.goalMinor, pocket.currency)} goal · {pct}% there</p>
+          </div>
+          <Mascot mood={pct >= 100 ? "celebrate" : "coin"} size={76} />
+        </div>
         <div style={{ marginTop: 18, position: "relative", zIndex: 1 }}>
           <ProgressBar value={pct} label={`${pocket.name} progress`} />
         </div>
@@ -163,15 +194,27 @@ export function Splits() {
           {state.splits.map((s) => {
             const paid = s.members.filter((m) => m.paid).length;
             return (
-              <Link key={s.id} href={`/app/splits/${s.id}`} className="card" style={{ color: "var(--ink)", display: "block" }} aria-label={`Open split ${s.title}`}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+              <Link key={s.id} href={`/app/splits/${s.id}`} className="card" style={{ color: "var(--ink)", display: "block", border: "2px solid var(--outline)", boxShadow: "0 5px 0 rgba(6,63,46,.9)" }} aria-label={`Open split ${s.title}`}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
                   <h2 style={{ fontSize: 20 }}>{s.title}</h2>
                   <StatusPill status={s.status} />
                 </div>
-                <p className="display-num" style={{ "--dn": "28px", margin: "12px 0 4px" } as CSSProperties}>{money(s.totalMinor, "NGN")}</p>
-                <p style={{ color: "var(--muted)", marginBottom: 14 }}>
+                <p className="display-num" style={{ "--dn": "30px", margin: "12px 0 4px" } as CSSProperties}>{money(s.totalMinor, "NGN")}</p>
+                <p style={{ color: "var(--muted)", marginBottom: 8 }}>
                   {paid} of {s.members.length} friends paid · {money(Math.round(s.totalMinor / (s.members.length + 1)), "NGN")} each
                 </p>
+                <div className="people-row" aria-hidden style={{ paddingBottom: 8 }}>
+                  <span className="person">
+                    <span className="avatar-big" style={{ background: "var(--lime)", width: 56, height: 56, fontSize: 20 }}>You</span>
+                    <span>covered ✓</span>
+                  </span>
+                  {s.members.map((m, i) => (
+                    <span key={m.name} className="person">
+                      <span className="avatar-big" style={{ background: m.paid ? "var(--lime)" : PASTELS[i % 4], width: 56, height: 56, fontSize: 21 }}>{m.name[0]}</span>
+                      <span>{m.name.split(" ")[0]}{m.paid ? " ✓" : ""}</span>
+                    </span>
+                  ))}
+                </div>
                 <ProgressBar value={(paid / Math.max(1, s.members.length)) * 100} label={`${s.title} collection progress`} />
               </Link>
             );
@@ -213,19 +256,25 @@ export function CreateSplit() {
       <PageHead title="Split a bill" sub="You cover your share; friends pay theirs into your wallet." />
       {error && <Banner tone="error">{error}</Banner>}
       <section className="card">
+        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", marginBottom: 18 }}>
+          <Mascot mood="wave" size={66} />
+          <p className="sentence-head" style={{ flex: "1 1 200px", minWidth: 0, fontSize: "clamp(20px,5.5vw,27px)" }}>We split <span className="blank">{totalMinor > 0 ? money(totalMinor, "NGN") : "the bill"}</span>, fairly</p>
+          {share > 0 && <Sticker tone="lime" rotate={-3}>{money(share, "NGN")} each</Sticker>}
+        </div>
         <Field label="What is it for?"><input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Dinner at Nok by Alara" maxLength={60} /></Field>
         <Field label="Total bill (₦)"><input className="input input-amount" inputMode="decimal" placeholder="₦0" value={total} onChange={(e) => setTotal(e.target.value)} aria-label="Total bill" /></Field>
         <Field label="Who is splitting with you?">
-          <div className="grid grid-keep-2">
-            {PEOPLE.map((p) => (
-              <button key={p.name} type="button" className="action-tile" aria-pressed={selected.includes(p.name)}
-                style={selected.includes(p.name) ? { outline: "3px solid var(--vivid)" } : undefined}
+          <div className="people-row" role="group" aria-label="Choose people to split with">
+            {PEOPLE.map((p, i) => (
+              <button key={p.name} type="button" className="person" aria-pressed={selected.includes(p.name)}
                 onClick={() => setSelected(selected.includes(p.name) ? selected.filter((n) => n !== p.name) : [...selected, p.name])}>
-                <span className="tile-icon" aria-hidden>{p.name[0]}</span>
-                {p.name}<small>{selected.includes(p.name) ? "Included ✓" : "Tap to include"}</small>
+                <span className="avatar-big" aria-hidden style={{ background: selected.includes(p.name) ? "var(--lime)" : PASTELS[i % 4], transform: selected.includes(p.name) ? "translateY(-4px) rotate(-3deg)" : undefined }}>{p.name[0]}</span>
+                <span>{p.name.split(" ")[0]}</span>
+                <span style={{ fontSize: 12, color: selected.includes(p.name) ? "var(--primary)" : "var(--muted)", fontWeight: 800 }}>{selected.includes(p.name) ? "Included ✓" : "Tap to add"}</span>
               </button>
             ))}
           </div>
+          {selected.length > 0 && <p style={{ color: "var(--muted)", fontSize: 13.5 }}>Splitting with: {selected.join(", ")}</p>}
         </Field>
         <div className="grid grid-keep-2">
           <Field label="Add someone else — name"><input className="input" value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="Full name" /></Field>
@@ -275,11 +324,27 @@ export function SplitDetail({ id }: { id: string }) {
           {split.status === "settled" ? " · everyone is square 🎉" : ""}
         </p>
         <ProgressBar value={(paid / Math.max(1, split.members.length)) * 100} label="Split collection progress" />
-        <div style={{ marginTop: 20 }}>
-          <div className="kv"><span>You (organiser)</span><span>Covered ✓</span></div>
-          {split.members.map((m) => (
+        <div className="people-row" aria-hidden style={{ marginTop: 18 }}>
+          <span className="person"><span className="avatar-big" style={{ background: "var(--lime)" }}>You</span><span>covered ✓</span></span>
+          {split.members.map((m, i) => (
+            <span key={m.name} className="person">
+              <span className="avatar-big" style={{ background: m.paid ? "var(--lime)" : PASTELS[i % 4] }}>{m.name[0]}</span>
+              <span>{m.name.split(" ")[0]}{m.paid ? " ✓" : ""}</span>
+            </span>
+          ))}
+          {split.status === "settled" && <Mascot mood="celebrate" size={64} />}
+        </div>
+        <div style={{ marginTop: 8 }}>
+          <div className="kv">
+            <span style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--ink)", fontWeight: 700 }}><span className="tx-icon credit" aria-hidden>You</span>You (organiser)</span>
+            <span>Covered ✓</span>
+          </div>
+          {split.members.map((m, i) => (
             <div key={m.name} className="kv">
-              <span>{m.name} · {m.phone}</span>
+              <span style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, color: "var(--ink)" }}>
+                <span className={`tx-icon${m.paid ? " credit" : ""}`} aria-hidden style={m.paid ? undefined : { background: PASTELS[i % 4] }}>{m.name[0]}</span>
+                <span>{m.name} · {m.phone}</span>
+              </span>
               <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 {m.paid ? <StatusPill status="successful" /> : (
                   <>
@@ -317,8 +382,16 @@ export function Shop() {
     <div>
       <PageHead title="Gadget shop" sub="Phones, audio and laptops with Nigerian warranty — paid from your wallet, tracked to your door."
         action={<Link href="/app/shop/orders" className="btn btn-ghost btn-sm">My orders ({state.orders.length})</Link>} />
+      <div className="card card-mint" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", marginBottom: 18, border: "2px solid var(--outline)", boxShadow: "0 5px 0 rgba(6,63,46,.9)" }}>
+        <Mascot mood="coin" size={70} />
+        <div style={{ flex: "1 1 200px", minWidth: 0 }}>
+          <p className="sentence-head" style={{ fontSize: "clamp(19px,5vw,26px)" }}>New gadget, <span className="blank">wallet-paid</span></p>
+          <p style={{ color: "#3E5B4C", marginTop: 4, lineHeight: 1.5 }}>Nigerian warranty, tracked to your door.</p>
+        </div>
+        <Sticker tone="gold" rotate={4}>Free Lagos delivery</Sticker>
+      </div>
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 18 }}>
-        <input className="input" style={{ flex: "1 1 220px", background: "var(--wash)", borderColor: "transparent" }}
+        <input className="input" style={{ flex: "1 1 220px" }}
           placeholder="Search gadgets" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search gadgets" />
         <div className="chip-row" role="group" aria-label="Filter by category">
           {tags.map((t) => <button key={t} type="button" className={`chip${tag === t ? " active" : ""}`} aria-pressed={tag === t} onClick={() => setTag(t)}>{t}</button>)}
@@ -328,12 +401,15 @@ export function Shop() {
         ? <EmptyState title="No gadgets match" body="Try another search or category." />
         : (
           <div className="grid grid-3">
-            {items.map((g) => (
-              <Link key={g.id} href={`/app/shop/${g.id}`} className="card" style={{ color: "var(--ink)", display: "block" }} aria-label={`View ${g.name}`}>
-                <div className="glyph-box" aria-hidden>{g.glyph}</div>
-                <p style={{ fontWeight: 750, fontSize: 17 }}>{g.name}</p>
-                <p style={{ color: "var(--muted)", fontSize: 14, margin: "5px 0 10px" }}>{g.tag} · {g.stock}</p>
-                <p style={{ fontSize: 21, fontWeight: 850 }}>{ngn(g.priceMinor)}</p>
+            {items.map((g, i) => (
+              <Link key={g.id} href={`/app/shop/${g.id}`} className="card" style={{ color: "var(--ink)", display: "block", border: "2px solid var(--outline)", boxShadow: "0 5px 0 rgba(6,63,46,.9)", background: PASTELS[i % 4] }} aria-label={`View ${g.name}, ${ngn(g.priceMinor)}`}>
+                <div className="glyph-box" aria-hidden style={{ position: "relative", background: "#fff" }}>
+                  {g.glyph}
+                  <span style={{ position: "absolute", top: 10, right: 10, fontSize: 13 }}><Sticker tone={g.stock === "In stock" ? "mint" : "gold"} rotate={4}>{g.stock}</Sticker></span>
+                </div>
+                <p style={{ fontWeight: 800, fontSize: 17 }}>{g.name}</p>
+                <p style={{ color: "#3E5B4C", fontSize: 14, fontWeight: 600, margin: "5px 0 12px" }}>{g.tag} · {g.stock}</p>
+                <Sticker tone={STICKER_TONES[i % 4]} rotate={i % 2 ? 2 : -3}>{ngn(g.priceMinor)}</Sticker>
               </Link>
             ))}
           </div>
@@ -365,9 +441,14 @@ export function ProductDetail({ id }: { id: string }) {
       <PageHead title={product.name} action={<Link href="/app/shop" className="btn btn-ghost btn-sm">← Shop</Link>} />
       {error && <Banner tone="error">{error}</Banner>}
       <div className="grid grid-2" style={{ alignItems: "start" }}>
-        <div className="glyph-hero" aria-hidden>{product.glyph}</div>
+        <div className="glyph-hero" style={{ position: "relative", overflow: "hidden" }}>
+          <span aria-hidden>{product.glyph}</span>
+          <span style={{ position: "absolute", top: 16, left: 16 }}><Sticker tone="lime" rotate={-4}>{product.stock}</Sticker></span>
+          <span style={{ position: "absolute", right: 14, bottom: 12 }}><Mascot mood="wave" size={76} /></span>
+        </div>
         <section className="card">
-          <p className="display-num" style={{ "--dn": "34px" } as CSSProperties}>{ngn(product.priceMinor)}</p>
+          <Sticker tone="gold" rotate={-3}>{product.tag}</Sticker>
+          <p className="display-num" style={{ "--dn": "36px", marginTop: 12 } as CSSProperties}>{ngn(product.priceMinor)}</p>
           <p style={{ color: "var(--muted)", margin: "8px 0 16px", lineHeight: 1.6 }}>{product.blurb}</p>
           <div className="kv"><span>Availability</span><span>{product.stock}</span></div>
           <div className="kv"><span>Delivery</span><span>2–4 working days · free in Lagos</span></div>
@@ -402,6 +483,7 @@ export function Orders() {
         <section className="card">
           {state.orders.map((o) => (
             <Link key={o.id} href={`/app/shop/orders/${o.id}`} className="tx-row">
+              <span className="tx-icon credit" aria-hidden>▯</span>
               <span className="tx-main">
                 <span className="tx-title">{o.productName}</span>
                 <span className="tx-detail">{o.reference} · {dateTime(o.createdAt)}</span>
@@ -431,10 +513,13 @@ export function OrderDetail({ id }: { id: string }) {
     <div style={{ maxWidth: 640, margin: "0 auto" }}>
       <PageHead title={order.productName} action={<Link href="/app/shop/orders" className="btn btn-ghost btn-sm">← Orders</Link>} />
       {notice && <Banner tone="lime">{notice}</Banner>}
-      <section className="card">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 10 }}>
-          <p className="display-num" style={{ "--dn": "32px" } as CSSProperties}>{ngn(order.priceMinor)}</p>
-          <StatusPill status={order.status} />
+      <section className="card" style={{ border: "2px solid var(--outline)", boxShadow: "0 5px 0 rgba(6,63,46,.9)" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+          <div>
+            <p className="display-num" style={{ "--dn": "34px" } as CSSProperties}>{ngn(order.priceMinor)}</p>
+            <div style={{ marginTop: 8 }}><StatusPill status={order.status} /></div>
+          </div>
+          <Mascot mood={order.status === "delivered" ? "celebrate" : order.status === "cancelled" ? "sleep" : "wave"} size={78} />
         </div>
         <div className="kv" style={{ marginTop: 12 }}><span>Reference</span><span>{order.reference}</span></div>
         <div className="kv"><span>Ordered</span><span>{dateTime(order.createdAt)}</span></div>
@@ -497,9 +582,15 @@ export function Referrals() {
       {error && <Banner tone="error">{error}</Banner>}
       {notice && <Banner tone="lime">{notice}</Banner>}
       <section className="balance-card" aria-label="Your referral code">
-        <div className="balance-label">Your referral code</div>
-        <p className="display-num" style={{ "--dn": "46px", letterSpacing: "0.04em", marginTop: 10 } as CSSProperties}>{code}</p>
-        <p style={{ color: "#bfe6d2", marginTop: 6, wordBreak: "break-all" }}>{link}</p>
+        <span className="balance-sticker"><Sticker tone="lime" rotate={4}>₦1,000 each</Sticker></span>
+        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", position: "relative", zIndex: 1 }}>
+          <Mascot mood="coin" size={92} />
+          <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+            <div className="balance-label">Your referral code</div>
+            <p className="display-num" style={{ "--dn": "52px", letterSpacing: "0.04em", marginTop: 8, overflowWrap: "anywhere" } as CSSProperties}>{code}</p>
+            <p style={{ color: "#bfe6d2", marginTop: 6, wordBreak: "break-all" }}>{link}</p>
+          </div>
+        </div>
         <div className="balance-actions">
           <button type="button" className="btn btn-lime btn-sm" onClick={share}>{copied ? "Copied ✓" : "Share invite"}</button>
           <button type="button" className="btn btn-sm" style={{ background: "rgba(255,255,255,0.16)" }} onClick={async () => {
@@ -510,9 +601,22 @@ export function Referrals() {
       <section className="card" style={{ marginTop: 18 }} aria-label="Your referrals">
         <h2 style={{ fontSize: 19, marginBottom: 10 }}>Your people</h2>
         {state.referrals.length === 0 && <p style={{ color: "var(--muted)" }}>No referrals yet — share your code to start.</p>}
-        {state.referrals.map((r) => (
+        {state.referrals.length > 0 && (
+          <div className="people-row" aria-hidden>
+            {state.referrals.map((r, i) => (
+              <span key={r.id} className="person">
+                <span className="avatar-big" style={{ background: r.stage === "rewarded" ? "var(--lime)" : PASTELS[i % 4] }}>{r.name[0]}</span>
+                <span>{r.name.split(" ")[0]}</span>
+              </span>
+            ))}
+          </div>
+        )}
+        {state.referrals.map((r, i) => (
           <div key={r.id} className="kv">
-            <span>{r.name} · {r.stage.replace("-", " ")}</span>
+            <span style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, color: "var(--ink)" }}>
+              <span className="tx-icon" aria-hidden style={{ background: r.stage === "rewarded" ? "var(--lime)" : PASTELS[i % 4] }}>{r.name[0]}</span>
+              <span>{r.name} · {r.stage.replace("-", " ")}</span>
+            </span>
             <span style={{ display: "flex", gap: 10, alignItems: "center" }}>
               <span>{money(r.rewardMinor, "NGN")}</span>
               {r.stage === "kyc-done" && (
@@ -559,9 +663,19 @@ export function Rewards() {
       {notice && <Banner tone="lime">{notice}</Banner>}
       <div className="grid grid-2" style={{ alignItems: "start" }}>
         <section className="balance-card" aria-label="Points balance">
-          <div className="balance-label">★ Points balance</div>
-          <p className="display-num" style={{ "--dn": "52px", marginTop: 10 } as CSSProperties}>{state.rewardsPoints.toLocaleString()}</p>
-          <p style={{ color: "#bfe6d2", marginTop: 6 }}>Worth {money(valueMinor, "NGN")} · ₦10 per 100 points · minimum 1,000 to redeem</p>
+          <span className="balance-sticker"><Sticker tone="gold" rotate={-4}>★ {money(valueMinor, "NGN")}</Sticker></span>
+          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", position: "relative", zIndex: 1 }}>
+            <Mascot mood="celebrate" size={92} />
+            <div style={{ flex: "1 1 200px", minWidth: 0 }}>
+              <div className="balance-label">★ Points balance</div>
+              <p className="display-num" style={{ "--dn": "56px", marginTop: 8 } as CSSProperties}>{state.rewardsPoints.toLocaleString()}</p>
+              <p style={{ color: "#bfe6d2", marginTop: 6, lineHeight: 1.55 }}>Worth {money(valueMinor, "NGN")} · ₦10 per 100 points · minimum 1,000 to redeem</p>
+            </div>
+          </div>
+          <div style={{ marginTop: 18, position: "relative", zIndex: 1 }}>
+            <ProgressBar value={Math.min(100, (state.rewardsPoints / 1000) * 100)} label="Progress to 1,000 redeemable points" />
+            <p style={{ color: "#bfe6d2", fontSize: 13.5, marginTop: 8, fontWeight: 650 }}>{state.rewardsPoints >= 1000 ? "Redeemable now" : `${1000 - state.rewardsPoints} points to your first redemption`}</p>
+          </div>
           <div className="balance-actions">
             <button type="button" className="btn btn-lime btn-sm" disabled={state.rewardsPoints < 1000} onClick={() => setPinOpen(true)}>
               {state.rewardsPoints < 1000 ? `Earn ${1000 - state.rewardsPoints} more points to redeem` : `Redeem ${money(valueMinor, "NGN")}`}
@@ -575,7 +689,14 @@ export function Rewards() {
             ["Track", "Every credit and redemption appears in history with a reference."],
             ["Redeem", "Convert points to naira in your wallet, any time you pass 1,000."],
             ["Refer", "₦1,000 per friend who finishes KYC and transacts."],
-          ].map(([k, v]) => <div key={k} className="kv"><span>{k}</span><span style={{ fontWeight: 550, maxWidth: 340 }}>{v}</span></div>)}
+          ].map(([k, v], i) => (
+            <div key={k} className="kv">
+              <span style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--ink)", fontWeight: 750 }}>
+                <span className="tx-icon" aria-hidden style={{ width: 40, height: 40, borderRadius: 14, background: PASTELS[i % 4] }}>{["★", "▤", "₦", "♡"][i]}</span>{k}
+              </span>
+              <span style={{ fontWeight: 550, maxWidth: 340 }}>{v}</span>
+            </div>
+          ))}
           <Link href="/app/referrals" style={{ fontWeight: 700, display: "inline-block", marginTop: 14 }}>Invite friends →</Link>
         </section>
       </div>
@@ -625,8 +746,8 @@ export function Analytics() {
             <div className="bars">
               {spendByCategory.slice(0, 8).map(([name, value], i) => (
                 <div key={name} className="bar-col">
-                  <div className="bar" style={{ height: `${Math.max(9, (value / max) * 100)}%`, background: colours[i % colours.length] }}>
-                    <span>{Math.round((value / Math.max(1, total)) * 100)}%</span>
+                  <div className="bar" style={{ height: `${Math.max(14, (value / max) * 100)}%`, background: i % 3 === 0 ? colours[i % colours.length] : undefined }}>
+                    <span style={i % 3 === 1 ? { color: "var(--deep)" } : undefined}>{Math.round((value / Math.max(1, total)) * 100)}%</span>
                   </div>
                   <span className="bar-label">{name}</span>
                 </div>
@@ -634,11 +755,12 @@ export function Analytics() {
             </div>
           </section>
           <div className="grid grid-4" style={{ marginTop: 16 }}>
-            {spendByCategory.slice(0, 4).map(([name, value]) => (
-              <section key={name} className="card" aria-label={`${name} total`}>
-                <p style={{ color: "var(--muted)", fontWeight: 650, fontSize: 13 }}>{name}</p>
-                <p style={{ fontSize: 24, fontWeight: 850, marginTop: 6 }}>{money(value, "NGN")}</p>
-                <p style={{ color: "var(--primary)", fontWeight: 700, fontSize: 13, marginTop: 4 }}>{Math.round((value / Math.max(1, total)) * 100)}% of spend</p>
+            {spendByCategory.slice(0, 4).map(([name, value], i) => (
+              <section key={name} className="card" aria-label={`${name} total`} style={{ border: "2px solid var(--outline)", boxShadow: "0 5px 0 rgba(6,63,46,.9)", background: PASTELS[i % 4], position: "relative", overflow: "hidden" }}>
+                <span aria-hidden style={{ position: "absolute", right: 2, top: -26, fontSize: 84, lineHeight: 1, fontWeight: 900, color: "var(--primary)", opacity: 0.14 }}>{name[0]}</span>
+                <p style={{ color: "#3E5B4C", fontWeight: 800, fontSize: 13, position: "relative" }}>{name}</p>
+                <p style={{ fontSize: "clamp(20px,5vw,26px)", fontWeight: 900, marginTop: 8, position: "relative" }}>{money(value, "NGN")}</p>
+                <p style={{ marginTop: 10, position: "relative" }}><Sticker tone={STICKER_TONES[i % 4]} rotate={i % 2 ? 3 : -3}>{Math.round((value / Math.max(1, total)) * 100)}% of spend</Sticker></p>
               </section>
             ))}
           </div>
@@ -652,9 +774,12 @@ export function Analytics() {
           const spent = spendByCategory.find(([n]) => n === b.category)?.[1] ?? 0;
           const pct = Math.min(100, Math.round((spent / b.limitMinor) * 100));
           return (
-            <div key={b.category} style={{ padding: "14px 0", borderBottom: "1px solid var(--hairline)" }}>
+            <div key={b.category} style={{ padding: "16px", marginBottom: 12, border: "2px solid var(--outline)", borderRadius: 24, background: pct >= 90 ? "#FDECEA" : "var(--pastel-1)", boxShadow: "0 4px 0 rgba(6,63,46,.9)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 8 }}>
-                <strong>{b.category}</strong>
+                <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <strong>{b.category}</strong>
+                  {pct >= 90 && <Sticker tone="gold" rotate={-3}>Nearly there</Sticker>}
+                </span>
                 <span style={{ color: pct >= 90 ? "var(--error)" : "var(--muted)", fontWeight: 650 }}>
                   {money(spent, "NGN")} of {money(b.limitMinor, "NGN")} · {pct}%
                 </span>

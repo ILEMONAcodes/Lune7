@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Mark, Wordmark } from "./Logo";
+import { Wordmark } from "./Logo";
+import { Mascot, Sticker } from "./Mascot";
 import { Amount, StatusPill } from "./ui";
 import { IS_MOCK, services } from "@/lib/services";
 
@@ -41,7 +42,7 @@ export default function Landing() {
   return (
     <div>
       <nav className="landing-nav" aria-label="Main">
-        <Link href="/" aria-label="Lune7 home"><Wordmark size={26} /></Link>
+        <Link href="/" aria-label="Lune7 home" style={{ display: "flex", alignItems: "center", gap: 8 }}><Mascot mood="wave" size={38} /><Wordmark size={26} /></Link>
         <div className="landing-links">
           <a href="#features">Features</a>
           <a href="#traceable">Traceable money</a>
@@ -55,8 +56,12 @@ export default function Landing() {
       </nav>
 
       <header className="hero">
-        <div>
-          <span className="phase-tag">Now in team preview · Nigeria first</span>
+        <div className="blob" aria-hidden style={{ width: 300, height: 300, background: "var(--pastel-1)", top: -70, left: 0, zIndex: -1 }} />
+        <div style={{ position: "relative" }}>
+          <span style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 20 }}>
+            <Sticker tone="lime" rotate={-3}>Now in team preview ☾</Sticker>
+            <Sticker tone="gold" rotate={2}>Nigeria first</Sticker>
+          </span>
           <h1>Money you can <span className="accent">trace.</span></h1>
           <p className="lead">
             Lune7 is one app where Nigerians hold naira and dollars, pay every bill,
@@ -70,8 +75,12 @@ export default function Landing() {
           <p className="hero-note">Preview build with demo data — no real money moves yet. Built to launch with licensed Nigerian partners.</p>
         </div>
         <div className="hero-visual" aria-hidden>
-          <div className="hero-sticker" style={{ top: 6, left: 0, zIndex: 2 }}>Auto-refund ✓</div>
-          <div className="hero-sticker" style={{ bottom: 40, right: 0, zIndex: 2, transform: "rotate(5deg)", background: "#fff" }}>Live status ●</div>
+          <div className="blob" style={{ width: "88%", height: "78%", background: "var(--pastel-2)", top: "9%", left: "6%" }} />
+          <div className="blob" style={{ width: 150, height: 150, background: "var(--pastel-gold)", bottom: -24, right: -6 }} />
+          <div className="hero-sticker" style={{ top: 6, left: 0, zIndex: 3 }}>Auto-refund ✓</div>
+          <div className="hero-sticker" style={{ top: 64, right: 0, zIndex: 3, transform: "rotate(5deg)", background: "#fff" }}>Live status ●</div>
+          <div className="hero-sticker" style={{ bottom: 118, right: -4, zIndex: 3, transform: "rotate(-4deg)", background: "var(--gold)" }}>Fees first ✓</div>
+          <div style={{ position: "absolute", bottom: -16, left: -4, zIndex: 3 }}><Mascot mood="wave" size={132} /></div>
           <div className="hero-phone">
             <div className="hero-screen">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
@@ -83,8 +92,8 @@ export default function Landing() {
                 <div style={{ color: "#bfe6d2", fontSize: 13, marginTop: 6 }}>+12.5% this month</div>
               </div>
               <div className="grid grid-keep-2" style={{ marginTop: 14 }}>
-                <div className="action-tile mint" style={{ padding: 16 }}><span className="tile-icon">▭</span>Dollar cards<small>3 purpose cards</small></div>
-                <div className="action-tile lime" style={{ padding: 16 }}><span className="tile-icon">⚡</span>Pay bills<small>Token in seconds</small></div>
+                <div className="action-tile tilt-l" style={{ padding: 16 }}><span aria-hidden style={{ position: "absolute", right: -8, bottom: -26, fontSize: 76, lineHeight: 1, color: "var(--deep)", opacity: 0.1 }}>▭</span><span className="tile-icon">▭</span>Dollar cards<small>3 purpose cards</small></div>
+                <div className="action-tile tilt-r" style={{ padding: 16 }}><span aria-hidden style={{ position: "absolute", right: -8, bottom: -26, fontSize: 76, lineHeight: 1, color: "var(--deep)", opacity: 0.1 }}>⚡</span><span className="tile-icon">⚡</span>Pay bills<small>Token in seconds</small></div>
               </div>
               <div style={{ marginTop: 16 }}>
                 {[
@@ -103,12 +112,16 @@ export default function Landing() {
         </div>
       </header>
 
+      <div className="section-wash">
       <section className="section" id="features">
-        <h2>Everything your money does, in one calm place</h2>
+        <div style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>
+          <Mascot mood="wave" size={92} />
+          <h2>Everything your money does, in one calm place</h2>
+        </div>
         <p className="section-sub">Built in phases from a single product plan — the wallet and bills first, then cards and travel, then dollars, pockets and the shop.</p>
         <div className="grid grid-3">
-          {FEATURES.map((f) => (
-            <article key={f.title} className="feature-card">
+          {FEATURES.map((f, i) => (
+            <article key={f.title} className={`feature-card${i % 3 === 1 ? " tilt-r" : i % 3 === 0 ? " tilt-l" : ""}`}>
               <span className="phase-tag">{f.phase}</span>
               <div className="tile-icon" aria-hidden>{f.icon}</div>
               <h3>{f.title}</h3>
@@ -117,18 +130,28 @@ export default function Landing() {
           ))}
         </div>
       </section>
+      </div>
 
       <section className="section-deep" id="traceable">
         <div className="section">
-          <h2>Pending means pending. Failed means refunded.</h2>
+          <div style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>
+            <Mascot mood="calm" size={100} />
+            <div>
+              <span style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+                <Sticker tone="lime" rotate={-3}>No guessing ●</Sticker>
+                <Sticker tone="gold" rotate={2}>One reference, always</Sticker>
+              </span>
+              <h2>Pending means pending. Failed means refunded.</h2>
+            </div>
+          </div>
           <p className="section-sub">Most money apps go quiet exactly when you need them. Lune7 is designed around the opposite promise.</p>
           <div className="grid grid-3">
             {[
               { t: "Live status, always", b: "Request received → with provider → confirmed. You watch the same timeline our support team sees, with one reference for every transaction." },
               { t: "Automatic refunds", b: "When a provider confirms a bill payment failed, the money returns to your wallet on its own — with a notification, not a form to fill." },
               { t: "Fees before confirm", b: "Recipient name, fee, rate and total are pinned on the review screen. The amount you approve is the amount that moves." },
-            ].map((c) => (
-              <article key={c.t} className="feature-card" style={{ background: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.14)", color: "#fff" }}>
+            ].map((c, i) => (
+              <article key={c.t} className={`feature-card${i === 1 ? " tilt-r" : " tilt-l"}`} style={{ background: "rgba(255,255,255,0.08)", borderColor: "rgba(255,255,255,0.35)", color: "#fff", boxShadow: "0 5px 0 rgba(0,0,0,0.45)" }}>
                 <h3>{c.t}</h3>
                 <p style={{ color: "#bfe6d2" }}>{c.b}</p>
               </article>
@@ -138,9 +161,15 @@ export default function Landing() {
       </section>
 
       <section className="section" id="fees">
-        <h2>Honest fees, shown before you confirm</h2>
+        <div style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>
+          <Mascot mood="coin" size={92} />
+          <div>
+            <span style={{ display: "inline-block", marginBottom: 12 }}><Sticker tone="gold" rotate={-2}>No hidden spread ✓</Sticker></span>
+            <h2>Honest fees, shown before you confirm</h2>
+          </div>
+        </div>
         <p className="section-sub">Indicative preview pricing — final rates publish before launch. No hidden spread, no surprise charges after the fact.</p>
-        <div className="card" style={{ maxWidth: 760 }}>
+        <div className="card tilt-l" style={{ maxWidth: 760, border: "2px solid var(--outline)", boxShadow: "0 6px 0 rgba(6,63,46,.9)" }}>
           {[
             ["Bank transfer up to ₦5,000", "₦10"],
             ["Bank transfer ₦5,001 – ₦50,000", "₦25"],
@@ -154,8 +183,12 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="section" id="faq" style={{ paddingTop: 0 }}>
-        <h2>Questions, answered plainly</h2>
+      <div className="section-wash">
+      <section className="section" id="faq">
+        <div style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>
+          <Mascot mood="sleep" size={88} />
+          <h2>Questions, answered plainly</h2>
+        </div>
         <p className="section-sub">Including the ones most fintechs dodge.</p>
         <div style={{ maxWidth: 860 }}>
           {FAQS.map((f, i) => (
@@ -167,8 +200,12 @@ export default function Landing() {
             </div>
           ))}
         </div>
-        <div className="card card-mint" style={{ marginTop: 44, textAlign: "center", padding: 44 }}>
-          <Mark size={54} />
+        <div className="card card-mint" style={{ marginTop: 44, textAlign: "center", padding: 44, border: "2px solid var(--outline)", boxShadow: "0 7px 0 rgba(6,63,46,.9)", position: "relative", overflow: "hidden" }}>
+          <span style={{ display: "flex", justifyContent: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+            <Sticker tone="gold" rotate={-5}>Demo data only</Sticker>
+            <Sticker tone="lime" rotate={4}>No real money yet</Sticker>
+          </span>
+          <Mascot mood="celebrate" size={104} />
           <h2 style={{ margin: "14px auto 10px" }}>See your money clearly.</h2>
           <p style={{ color: "var(--muted)", maxWidth: 480, margin: "0 auto 24px", lineHeight: 1.6 }}>
             Create an account in minutes, or step straight into the demo wallet and move demo money around.
@@ -179,11 +216,16 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      </div>
 
       <footer className="footer">
         <div className="footer-grid">
           <div>
-            <Wordmark size={28} reversed />
+            <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+              <Mascot mood="wave" size={76} />
+              <Wordmark size={28} reversed />
+              <Sticker tone="lime" rotate={-3}>Preview build ☾</Sticker>
+            </div>
             <p style={{ marginTop: 16, lineHeight: 1.65, maxWidth: 340 }}>
               Money you can trace. Lune7 is in development for Nigeria and will launch
               with licensed partners. This preview uses demo data only.

@@ -1,12 +1,38 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useAppState } from "./hooks";
+import { Mascot, Sticker } from "./Mascot";
 import { Amount, Banner, EmptyState, Field, PageHead, PinSheet, SlideToConfirm, TxRow, useCountdown } from "./ui";
 import { money, ngn, parseAmount, usdFull } from "@/lib/format";
 import { IS_MOCK, services, type Quote } from "@/lib/services";
 import type { Currency } from "@/lib/domain";
+
+/** Springy count-up toward the real balance; lands exactly on it. */
+function useCountUp(target: number) {
+  const [shown, setShown] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { from.current = target; setShown(target); return; }
+    const start = from.current;
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / 650);
+      const eased = 1 - Math.pow(1 - k, 3);
+      const value = Math.round(start + (target - start) * eased);
+      from.current = value;
+      setShown(value);
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return shown;
+}
+
+const AVATAR_FILLS = ["var(--pastel-1)", "var(--pastel-3)", "var(--pastel-gold)", "var(--pastel-2)"];
 
 export function Dashboard() {
   const state = useAppState();
@@ -16,14 +42,22 @@ export function Dashboard() {
   const other = state.wallets.find((w) => w.currency !== currency)!;
   const unread = state.notifications.filter((n) => !n.read).length;
   const pending = state.transactions.filter((t) => t.status === "pending");
+  const shownBalance = useCountUp(wallet.balanceMinor - wallet.heldMinor);
 
   return (
     <div>
-      <PageHead
-        title={`Good day, ${state.user?.firstName ?? "friend"} ☾`}
-        sub="Your money, traceable at a glance."
-        action={<Link href="/app/notifications" className="btn btn-ghost btn-sm">♪ Notifications{unread ? ` (${unread})` : ""}</Link>}
-      />
+      <header className="page-head" style={{ flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: "1 1 240px" }}>
+          <span aria-hidden style={{ display: "grid", placeItems: "center", width: 68, height: 68, flex: "none", borderRadius: "58% 42% 55% 45% / 48% 56% 44% 52%", background: "var(--pastel-1)", border: "2px solid var(--outline)", boxShadow: "0 4px 0 rgba(6,63,46,.9)" }}>
+            <Mascot mood="wave" size={56} />
+          </span>
+          <div style={{ minWidth: 0 }}>
+            <h1>Good day, {state.user?.firstName ?? "friend"} ☾</h1>
+            <p>Your money, traceable at a glance.</p>
+          </div>
+        </div>
+        <Link href="/app/notifications" className="btn btn-ghost btn-sm">♪ Notifications{unread ? ` (${unread})` : ""}</Link>
+      </header>
 
       {state.security.frozen && <Banner tone="error">Your account is frozen. Money cannot move until you unfreeze it in <Link href="/app/security">Security centre</Link>.</Banner>}
       {pending.length > 0 && (
@@ -47,9 +81,10 @@ export function Dashboard() {
             ))}
           </span>
         </div>
-        <div style={{ marginTop: 14, position: "relative", zIndex: 1 }}>
+        <div style={{ marginTop: 14, position: "relative", zIndex: 1, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
           {hidden ? <span className="amount" style={{ "--amt": "52px", color: "#fff" } as CSSProperties}>••••••</span>
-            : <Amount minor={wallet.balanceMinor - wallet.heldMinor} currency={currency} size={52} light />}
+            : <Amount minor={shownBalance} currency={currency} size={52} light />}
+          <Sticker tone="lime" rotate={5}>Live status ✓</Sticker>
         </div>
         <p style={{ color: "#bfe6d2", fontSize: 14, marginTop: 8, position: "relative", zIndex: 1 }}>
           {wallet.heldMinor > 0 && <>Held for pending payments: {money(wallet.heldMinor, currency)} · </>}
@@ -63,11 +98,32 @@ export function Dashboard() {
         </div>
       </section>
 
-      <div className="grid grid-4" style={{ marginTop: 18 }}>
-        <Link href="/app/bills" className="action-tile mint"><span className="tile-icon">⚡</span>Pay bills<small>Airtime, data, electricity, cable</small></Link>
-        <Link href="/app/cards" className="action-tile"><span className="tile-icon">▭</span>Dollar cards<small>{state.cards.length} purpose cards · {state.cards.filter((c) => c.frozen).length} frozen</small></Link>
-        <Link href="/app/gift-cards" className="action-tile"><span className="tile-icon">▤</span>Gift cards<small>Buy or sell at locked rates</small></Link>
-        <Link href="/app/pockets" className="action-tile lime"><span className="tile-icon">☾</span>Savings pockets<small>{state.pockets.length} goals in progress</small></Link>
+      <section aria-label="Send again" style={{ marginTop: 22 }}>
+        <div className="section-title" style={{ marginTop: 0 }}>
+          <h2>Send again</h2>
+          <Link href="/app/send">Send money →</Link>
+        </div>
+        <div className="people-row">
+          <Link href="/app/send" className="person" aria-label="Send money to someone new">
+            <span className="avatar-big" style={{ background: "var(--lime)" }} aria-hidden>＋</span>
+            <span>New</span>
+          </Link>
+          {state.beneficiaries.slice(0, 8).map((b, i) => (
+            <Link key={`${b.bank}-${b.account}`} href="/app/send" className="person" aria-label={`Send money to ${b.name}`}>
+              <span className="avatar-big" style={{ background: AVATAR_FILLS[i % AVATAR_FILLS.length] }} aria-hidden>
+                {b.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("")}
+              </span>
+              <span>{b.name.split(/\s+/)[0]}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <div className="grid grid-4" style={{ marginTop: 14 }}>
+        <Link href="/app/bills" className="action-tile"><span aria-hidden style={{ position: "absolute", right: -10, bottom: -30, fontSize: 92, lineHeight: 1, color: "var(--deep)", opacity: 0.1, pointerEvents: "none" }}>⚡</span><span className="tile-icon">⚡</span>Pay bills<small>Airtime, data, electricity, cable</small></Link>
+        <Link href="/app/cards" className="action-tile"><span aria-hidden style={{ position: "absolute", right: -10, bottom: -30, fontSize: 92, lineHeight: 1, color: "var(--deep)", opacity: 0.1, pointerEvents: "none" }}>▭</span><span className="tile-icon">▭</span>Dollar cards<small>{state.cards.length} purpose cards · {state.cards.filter((c) => c.frozen).length} frozen</small></Link>
+        <Link href="/app/gift-cards" className="action-tile"><span aria-hidden style={{ position: "absolute", right: -10, bottom: -30, fontSize: 92, lineHeight: 1, color: "var(--deep)", opacity: 0.1, pointerEvents: "none" }}>▤</span><span className="tile-icon">▤</span>Gift cards<small>Buy or sell at locked rates</small></Link>
+        <Link href="/app/pockets" className="action-tile"><span aria-hidden style={{ position: "absolute", right: -10, bottom: -30, fontSize: 92, lineHeight: 1, color: "var(--deep)", opacity: 0.1, pointerEvents: "none" }}>☾</span><span className="tile-icon">☾</span>Savings pockets<small>{state.pockets.length} goals in progress</small></Link>
       </div>
 
       <div className="grid grid-2" style={{ marginTop: 18, alignItems: "start" }}>
@@ -99,7 +155,8 @@ export function Dashboard() {
             })}
             {state.subscriptions.length === 0 && <p style={{ color: "var(--muted)" }}>No subscriptions tracked yet.</p>}
           </section>
-          <section className="card" aria-label="Rewards and referrals">
+          <section className="card" aria-label="Rewards and referrals" style={{ position: "relative", overflow: "hidden" }}>
+            <span aria-hidden style={{ position: "absolute", right: 12, top: 10 }}><Mascot mood="celebrate" size={56} /></span>
             <div className="section-title" style={{ marginTop: 0 }}><h2>Rewards</h2><Link href="/app/rewards">Open →</Link></div>
             <p className="display-num" style={{ "--dn": "30px" } as CSSProperties}>{state.rewardsPoints.toLocaleString()} <span style={{ fontSize: 15, color: "var(--muted)", fontWeight: 600 }}>points</span></p>
             <p style={{ color: "var(--muted)", marginTop: 6, lineHeight: 1.55 }}>
@@ -155,7 +212,7 @@ export function AddMoney() {
       {error && <Banner tone="error">{error}</Banner>}
       <div className="grid grid-2" style={{ alignItems: "start" }}>
         <section className="card" aria-label="Bank transfer">
-          <h2 style={{ fontSize: 20, marginBottom: 14 }}>Bank transfer</h2>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 14 }}><h2 style={{ fontSize: 20 }}>Bank transfer</h2><Sticker tone="mint" rotate={-3}>Your own account ✓</Sticker></div>
           <div className="kv"><span>Bank</span><span>Lune7 (partner bank)</span></div>
           <div className="kv"><span>Account number</span><span>{state.user?.accountNumber}</span></div>
           <div className="kv"><span>Account name</span><span>{state.user?.fullName}</span></div>
@@ -293,6 +350,7 @@ export function Convert() {
           </button>
         ) : (
           <>
+            <div style={{ marginBottom: 12 }}><Sticker tone="gold" rotate={-3}>Locked quote ✓</Sticker></div>
             <div className="card card-mint" style={{ boxShadow: "none" }}>
               <div className="kv"><span>You send</span><span>{money(quote.fromMinor, quote.from)}</span></div>
               <div className="kv"><span>Fee (0.4%, inside quote)</span><span>{money(quote.feeMinor, quote.from)}</span></div>

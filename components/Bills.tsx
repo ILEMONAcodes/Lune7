@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAppState } from "./hooks";
 import { Banner, Field, PageHead, PinSheet, TxRow } from "./ui";
+import { Mascot, Sticker } from "./Mascot";
 import { money, ngn, parseAmount } from "@/lib/format";
 import { CABLE_PROVIDERS, DATA_PLANS, DISCOS, NETWORKS } from "@/lib/domain";
 import { services } from "@/lib/services";
@@ -13,17 +14,29 @@ export function BillsHub() {
   const bills = state.transactions.filter((t) => ["airtime", "data", "electricity", "cable"].includes(t.kind));
   return (
     <div>
-      <PageHead title="Bills" sub="Airtime, data, electricity and cable — names verified first, refunds automatic if a provider fails." />
+      <PageHead title="Bills" sub="Airtime, data, electricity and cable — names verified first, refunds automatic if a provider fails."
+        action={<Mascot mood="wave" size={68} />} />
       <div className="grid grid-4">
-        <Link href="/app/bills/airtime" className="action-tile mint"><span className="tile-icon">◎</span>Airtime & data<small>All networks, instant</small></Link>
-        <Link href="/app/bills/electricity" className="action-tile lime"><span className="tile-icon">⚡</span>Electricity<small>Prepaid token in the app + SMS</small></Link>
-        <Link href="/app/bills/cable" className="action-tile"><span className="tile-icon">▣</span>Cable TV<small>DStv, GOtv, StarTimes</small></Link>
-        <Link href="/app/subscriptions" className="action-tile"><span className="tile-icon">↻</span>Subscriptions<small>Renewal reminders 3 days early</small></Link>
+        <Link href="/app/bills/airtime" className="action-tile"><span className="tile-icon" aria-hidden>◎</span>
+          <span style={{ fontSize: 18, fontWeight: 850 }}>Airtime &amp; data</span><small>All networks, instant</small>
+          <span style={{ marginTop: "auto", paddingTop: 8 }}><Sticker tone="lime" rotate={-4}>instant</Sticker></span></Link>
+        <Link href="/app/bills/electricity" className="action-tile"><span className="tile-icon" aria-hidden>⚡</span>
+          <span style={{ fontSize: 18, fontWeight: 850 }}>Electricity</span><small>Prepaid token in the app + SMS</small>
+          <span style={{ marginTop: "auto", paddingTop: 8 }}><Sticker tone="gold" rotate={3}>token + SMS</Sticker></span></Link>
+        <Link href="/app/bills/cable" className="action-tile"><span className="tile-icon" aria-hidden>▣</span>
+          <span style={{ fontSize: 18, fontWeight: 850 }}>Cable TV</span><small>DStv, GOtv, StarTimes</small>
+          <span style={{ marginTop: "auto", paddingTop: 8 }}><Sticker tone="mint" rotate={-3}>name checked</Sticker></span></Link>
+        <Link href="/app/subscriptions" className="action-tile"><span className="tile-icon" aria-hidden>↻</span>
+          <span style={{ fontSize: 18, fontWeight: 850 }}>Subscriptions</span><small>Renewal reminders 3 days early</small>
+          <span style={{ marginTop: "auto", paddingTop: 8 }}><Sticker tone="deep" rotate={4}>3-day warning</Sticker></span></Link>
       </div>
       <section className="card" style={{ marginTop: 20 }} aria-label="Recent bills">
         <div className="section-title" style={{ marginTop: 0 }}><h2>Recent bills</h2><Link href="/app/history">See all →</Link></div>
         {bills.length === 0
-          ? <p style={{ color: "var(--muted)" }}>No bill payments yet — your first one will show its live status here.</p>
+          ? <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+              <Mascot mood="sleep" size={72} />
+              <p style={{ color: "var(--muted)", flex: "1 1 220px" }}>No bill payments yet — your first one will show its live status here.</p>
+            </div>
           : bills.slice(0, 6).map((tx) => <TxRow key={tx.id} tx={tx} />)}
       </section>
     </div>
@@ -60,6 +73,17 @@ export function Airtime() {
       <PageHead title="Airtime & data" sub="Face value, no markup. Failed orders refund automatically." />
       {error && <Banner tone="error">{error}</Banner>}
       <section className="card">
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}>
+          <Mascot mood="wave" size={66} />
+          <div style={{ minWidth: 0 }}>
+            <Sticker tone="lime" rotate={-4}>no markup</Sticker>
+            <h2 className="sentence-head" style={{ marginTop: 10 }} aria-live="polite">
+              {tab === "airtime"
+                ? <>Top up <span className="blank">{phone || "who?"}</span> with <span className="blank">{amountMinor > 0 ? ngn(amountMinor) : "₦…"}</span></>
+                : <>Send <span className="blank">{DATA_PLANS.find((p) => p.id === planId)!.label}</span> to <span className="blank">{phone || "who?"}</span></>}
+            </h2>
+          </div>
+        </div>
         <div className="segmented" role="tablist" aria-label="Airtime or data" style={{ marginBottom: 20 }}>
           {(["airtime", "data"] as const).map((t) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} className={`seg${tab === t ? " active" : ""}`} onClick={() => setTab(t)}>
@@ -79,7 +103,10 @@ export function Airtime() {
           <>
             <Field label="Amount"><input className="input input-amount" inputMode="decimal" placeholder="₦0" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Airtime amount" /></Field>
             <div className="chip-row" style={{ marginBottom: 16 }}>
-              {[200, 500, 1000, 2000, 5000].map((v) => <button key={v} type="button" className="chip" onClick={() => setAmount(String(v))}>{ngn(v * 100)}</button>)}
+              {[200, 500, 1000, 2000, 5000].map((v) => (
+                <button key={v} type="button" className={`chip${amount === String(v) ? " active" : ""}`} aria-pressed={amount === String(v)}
+                  style={{ padding: "12px 20px", fontSize: 15.5, minHeight: 48 }} onClick={() => setAmount(String(v))}>{ngn(v * 100)}</button>
+              ))}
             </div>
           </>
         ) : (
@@ -87,8 +114,9 @@ export function Airtime() {
             <div className="grid grid-keep-2">
               {DATA_PLANS.map((p) => (
                 <button key={p.id} type="button" className="action-tile" aria-pressed={planId === p.id}
-                  style={planId === p.id ? { outline: "3px solid var(--vivid)" } : undefined} onClick={() => setPlanId(p.id)}>
-                  {p.label}<small>{money(p.priceMinor, "NGN")}</small>
+                  style={planId === p.id ? { outline: "3px solid var(--outline)", outlineOffset: 2, transform: "rotate(-.6deg)" } : undefined} onClick={() => setPlanId(p.id)}>
+                  <span style={{ fontSize: 18, fontWeight: 850 }}>{p.label}</span><small>{money(p.priceMinor, "NGN")}</small>
+                  {planId === p.id && <span style={{ marginTop: "auto", paddingTop: 8 }}><Sticker tone="lime" rotate={-4}>picked ✓</Sticker></span>}
                 </button>
               ))}
             </div>
@@ -135,6 +163,16 @@ export function Electricity() {
       <PageHead title="Electricity" sub="We verify the meter name and address before you pay. Your token appears on the receipt and by SMS/email." />
       {error && <Banner tone="error">{error}</Banner>}
       <section className="card">
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}>
+          <Mascot mood="coin" size={72} />
+          <div style={{ minWidth: 0 }}>
+            <Sticker tone="gold" rotate={-4}>token in app + SMS</Sticker>
+            <h2 className="sentence-head" style={{ marginTop: 10 }} aria-live="polite">
+              Light for <span className="blank">{verified ? verified.name.split(" ")[0] : meter ? `····${meter.slice(-4)}` : "who?"}</span>
+              {amountMinor > 0 ? <> — <span className="blank">{ngn(amountMinor)}</span></> : ""}
+            </h2>
+          </div>
+        </div>
         <Field label="Distribution company">
           <select className="input" value={disco} onChange={(e) => { setDisco(e.target.value); setVerified(null); }}>
             {DISCOS.map((d) => <option key={d}>{d}</option>)}
@@ -151,9 +189,13 @@ export function Electricity() {
         ) : (
           <>
             <Banner tone="lime">✓ {verified.name} · {verified.address}</Banner>
+            <p style={{ marginBottom: 14 }}><Sticker tone="lime" rotate={-3}>✓ meter verified</Sticker></p>
             <Field label="Amount"><input className="input input-amount" inputMode="decimal" placeholder="₦0" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Electricity amount" /></Field>
             <div className="chip-row" style={{ marginBottom: 16 }}>
-              {[2000, 5000, 10000, 15000, 20000].map((v) => <button key={v} type="button" className="chip" onClick={() => setAmount(String(v))}>{ngn(v * 100)}</button>)}
+              {[2000, 5000, 10000, 15000, 20000].map((v) => (
+                <button key={v} type="button" className={`chip${amount === String(v) ? " active" : ""}`} aria-pressed={amount === String(v)}
+                  style={{ padding: "12px 20px", fontSize: 15.5, minHeight: 48 }} onClick={() => setAmount(String(v))}>{ngn(v * 100)}</button>
+              ))}
             </div>
             <button type="button" className="btn btn-block" disabled={amountMinor < 100000} onClick={() => setPinOpen(true)}>
               {amountMinor < 100000 ? "Minimum ₦1,000" : `Buy token · ${money(amountMinor, "NGN")} · no fee`}
@@ -199,6 +241,15 @@ export function Cable() {
       <PageHead title="Cable TV" sub="Smartcard name verified first. If the provider confirms failure, you are refunded automatically." />
       {error && <Banner tone="error">{error}</Banner>}
       <section className="card">
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}>
+          <Mascot mood="calm" size={66} />
+          <div style={{ minWidth: 0 }}>
+            <Sticker tone="mint" rotate={-4}>name checked first</Sticker>
+            <h2 className="sentence-head" style={{ marginTop: 10 }} aria-live="polite">
+              Watch <span className="blank">{provider}</span> as <span className="blank">{verified ? verified.split(" ")[0] : "who?"}</span>
+            </h2>
+          </div>
+        </div>
         <Field label="Provider">
           <div className="chip-row">
             {CABLE_PROVIDERS.map((p) => (
@@ -218,12 +269,14 @@ export function Cable() {
         ) : (
           <>
             <Banner tone="lime">✓ {verified} · {provider} smartcard ····{smartcard.slice(-4)}</Banner>
+            <p style={{ marginBottom: 14 }}><Sticker tone="lime" rotate={-3}>✓ smartcard verified</Sticker></p>
             <Field label="Package">
               <div className="grid grid-keep-2">
                 {packages.map((p) => (
                   <button key={p.label} type="button" className="action-tile" aria-pressed={pkg === p.label}
-                    style={pkg === p.label ? { outline: "3px solid var(--vivid)" } : undefined} onClick={() => setPkg(p.label)}>
-                    {p.label}<small>{money(p.priceMinor, "NGN")} / month</small>
+                    style={pkg === p.label ? { outline: "3px solid var(--outline)", outlineOffset: 2, transform: "rotate(-.6deg)" } : undefined} onClick={() => setPkg(p.label)}>
+                    <span style={{ fontSize: 18, fontWeight: 850 }}>{p.label}</span><small>{money(p.priceMinor, "NGN")} / month</small>
+                    {pkg === p.label && <span style={{ marginTop: "auto", paddingTop: 8 }}><Sticker tone="lime" rotate={-4}>picked ✓</Sticker></span>}
                   </button>
                 ))}
               </div>

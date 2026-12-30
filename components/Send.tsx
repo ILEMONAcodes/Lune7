@@ -4,11 +4,15 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useAppState } from "./hooks";
 import { Banner, Field, PageHead, PinSheet, SlideToConfirm } from "./ui";
+import { Mascot, Sticker } from "./Mascot";
 import { money, ngn, parseAmount } from "@/lib/format";
 import { BANKS, PEOPLE } from "@/lib/domain";
 import { services } from "@/lib/services";
 
 type Step = "recipient" | "amount" | "review";
+
+/** Pastel fills for the oversized people-row avatars (deep text on every one). */
+const AVATAR_FILLS = ["var(--pastel-1)", "var(--pastel-3)", "var(--pastel-gold)", "var(--pastel-2)", "var(--lime)", "var(--gold)"];
 
 export function Send() {
   const state = useAppState();
@@ -67,16 +71,29 @@ export function Send() {
 
       {step === "recipient" && (
         <section className="card">
-          <h2 style={{ fontSize: 20, marginBottom: 6 }}>Who are you sending to?</h2>
-          <p style={{ color: "var(--muted)", marginBottom: 18 }}>Tap a recent person, or enter bank details — we will confirm the name on the account.</p>
-          <div className="grid grid-keep-2" style={{ marginBottom: 22 }}>
-            {PEOPLE.map((p) => (
-              <button key={p.account} type="button" className="action-tile" onClick={() => pickPerson(p)} disabled={busy}>
-                <span className="tile-icon" aria-hidden>{p.name[0]}</span>
-                {p.name}<small>{p.bank} ····{p.account.slice(-4)}</small>
+          <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 6 }}>
+            <Mascot mood="wave" size={72} />
+            <div style={{ minWidth: 0 }}>
+              <Sticker tone="mint" rotate={-4}>name checked first</Sticker>
+              <h2 className="big-name" style={{ marginTop: 8 }}>Who&rsquo;s it for?</h2>
+            </div>
+          </div>
+          <h3 className="sentence-head" style={{ margin: "10px 0 6px" }} aria-live="polite">
+            Send <span className="blank">₦…</span> to <span className="blank">who?</span> for <span className="blank">…</span>
+          </h3>
+          <p style={{ color: "var(--muted)", marginBottom: 14 }}>Tap a recent person, or enter bank details — we will confirm the name on the account.</p>
+          <div className="people-row" style={{ marginBottom: 16 }} aria-label="Recent people">
+            {PEOPLE.map((p, i) => (
+              <button key={p.account} type="button" className="person" onClick={() => pickPerson(p)} disabled={busy}
+                aria-label={`Send to ${p.name}, ${p.bank} ending ${p.account.slice(-4)}`}
+                style={busy ? { opacity: 0.55 } : undefined}>
+                <span className="avatar-big" aria-hidden style={{ background: AVATAR_FILLS[i % AVATAR_FILLS.length] }}>{p.name[0]}</span>
+                <span>{p.name.split(" ")[0]}</span>
+                <small style={{ color: "var(--muted)", fontWeight: 600 }}>{p.bank} ····{p.account.slice(-4)}</small>
               </button>
             ))}
           </div>
+          <p style={{ marginBottom: 14 }}><Sticker tone="gold" rotate={3}>or bank details</Sticker></p>
           <Field label="Bank">
             <select className="input" value={bank} onChange={(e) => setBank(e.target.value)}>
               {BANKS.map((b) => <option key={b}>{b}</option>)}
@@ -94,10 +111,19 @@ export function Send() {
 
       {step === "amount" && (
         <section className="card">
-          <Banner tone="lime">✓ {name} · {bank} ····{account.slice(-4)} — name verified with the receiving bank.</Banner>
-          <h2 className="sentence-head" style={{ margin: "10px 0 20px" }} aria-live="polite">
-            Send <span style={{ color: "var(--primary)" }}>{amountMinor > 0 ? ngn(amountMinor) : "₦…"}</span> to {name.split(" ")[0]}
-            {purpose ? <> for <span style={{ color: "var(--primary)" }}>{purpose}</span></> : ""}?
+          <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+            <span className="avatar-big" aria-hidden style={{ background: "var(--lime)" }}>{name[0]}</span>
+            <div style={{ flex: "1 1 180px", minWidth: 0 }}>
+              <p className="big-name">{name}</p>
+              <p style={{ color: "var(--muted)", fontWeight: 600, marginTop: 4 }}>{bank} ····{account.slice(-4)}</p>
+            </div>
+            <Sticker tone="lime" rotate={-4}>✓ name verified</Sticker>
+          </div>
+          <p style={{ color: "var(--muted)", fontSize: 14, marginTop: 10 }}>Verified with the receiving bank — this is exactly who gets the money.</p>
+          <h2 className="sentence-head" style={{ margin: "18px 0 20px" }} aria-live="polite">
+            Send <span className="blank">{amountMinor > 0 ? ngn(amountMinor) : "₦…"}</span> to{" "}
+            <span className="blank">{name.split(" ")[0]}</span> for{" "}
+            <span className="blank">{purpose ? (purpose.length > 24 ? `${purpose.slice(0, 24)}…` : purpose) : "…"}</span>?
           </h2>
           <Field label="Amount" hint={`Available: ${money(available, "NGN")}`}>
             <input className="input input-amount" inputMode="decimal" placeholder="₦0" value={amount} autoFocus
@@ -105,17 +131,19 @@ export function Send() {
           </Field>
           <div className="chip-row" style={{ marginBottom: 16 }}>
             {[5000, 10000, 25000, 50000, 100000].map((v) => (
-              <button key={v} type="button" className={`chip${amount === String(v) ? " active" : ""}`} onClick={() => setAmount(String(v))}>{ngn(v * 100)}</button>
+              <button key={v} type="button" className={`chip${amount === String(v) ? " active" : ""}`} aria-pressed={amount === String(v)}
+                style={{ padding: "12px 20px", fontSize: 15.5, minHeight: 48 }} onClick={() => setAmount(String(v))}>{ngn(v * 100)}</button>
             ))}
           </div>
           <Field label="What is it for? (optional)">
             <input className="input" value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="e.g. rent, PS5, thank you" maxLength={60} />
           </Field>
           {amountMinor > 0 && (
-            <div className="card card-mint" style={{ boxShadow: "none", marginBottom: 16 }}>
+            <div className="card card-mint" style={{ border: "2px solid var(--outline)", boxShadow: "0 5px 0 rgba(6,63,46,.9)", marginBottom: 16 }}>
+              <p style={{ marginBottom: 6 }}><Sticker tone="gold" rotate={-3}>fee shown upfront</Sticker></p>
               <div className="kv"><span>Amount</span><span>{money(amountMinor, "NGN")}</span></div>
               <div className="kv"><span>Fee</span><span>{money(feeMinor, "NGN")}</span></div>
-              <div className="kv"><span>Total leaving your wallet</span><span>{money(amountMinor + feeMinor, "NGN")}</span></div>
+              <div className="kv" style={{ fontSize: 17 }}><span>Total leaving your wallet</span><span>{money(amountMinor + feeMinor, "NGN")}</span></div>
             </div>
           )}
           {amountMinor + feeMinor > available && amountMinor > 0 && (
@@ -132,15 +160,22 @@ export function Send() {
 
       {step === "review" && (
         <section className="card">
-          <h2 className="sentence-head" style={{ marginBottom: 18 }}>
-            Send {ngn(amountMinor)} to {name}{purpose ? ` for ${purpose}` : ""}?
+          <h2 className="sentence-head" style={{ marginBottom: 18 }} aria-live="polite">
+            Send <span className="blank">{ngn(amountMinor)}</span> to <span className="blank">{name.split(" ")[0]}</span>
+            {purpose ? <> for <span className="blank">{purpose.length > 24 ? `${purpose.slice(0, 24)}…` : purpose}</span></> : ""}?
           </h2>
-          <div className="kv"><span>Recipient</span><span>{name}</span></div>
-          <div className="kv"><span>Bank</span><span>{bank} ····{account.slice(-4)}</span></div>
-          <div className="kv"><span>Amount</span><span>{money(amountMinor, "NGN")}</span></div>
-          <div className="kv"><span>Fee</span><span>{money(feeMinor, "NGN")}</span></div>
-          <div className="kv"><span>Total</span><span>{money(amountMinor + feeMinor, "NGN")}</span></div>
-          <div className="kv"><span>Balance after</span><span>{money(available - amountMinor - feeMinor, "NGN")}</span></div>
+          <div className="card card-mint" style={{ border: "2.5px solid var(--outline)", borderRadius: 32, boxShadow: "0 7px 0 rgba(6,63,46,.9)", marginBottom: 18 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
+              <Sticker tone="gold" rotate={-4}>one last look</Sticker>
+              <Mascot mood="coin" size={62} />
+            </div>
+            <div className="kv"><span>Recipient</span><span>{name}</span></div>
+            <div className="kv"><span>Bank</span><span>{bank} ····{account.slice(-4)}</span></div>
+            <div className="kv"><span>Amount</span><span>{money(amountMinor, "NGN")}</span></div>
+            <div className="kv"><span>Fee</span><span>{money(feeMinor, "NGN")}</span></div>
+            <div className="kv" style={{ fontSize: 18 }}><span>Total</span><span>{money(amountMinor + feeMinor, "NGN")}</span></div>
+            <div className="kv"><span>Balance after</span><span>{money(available - amountMinor - feeMinor, "NGN")}</span></div>
+          </div>
           <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.6, margin: "16px 0" }}>
             The transfer starts as <strong>pending</strong> and settles when the receiving bank confirms.
             If it fails, the full amount returns automatically — watch the live status on the receipt.

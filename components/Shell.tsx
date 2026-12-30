@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { Wordmark } from "./Logo";
+import { Mascot, Sticker } from "./Mascot";
 import { useAppState, useMounted } from "./hooks";
 import { IS_MOCK, services } from "@/lib/services";
 
@@ -53,13 +54,16 @@ export default function Shell({ children }: { children: ReactNode }) {
   }, [mounted, state.session, router]);
 
   if (!mounted || !state.session) {
-    return <div className="main" style={{ textAlign: "center", paddingTop: 80 }}><Wordmark size={34} /><p style={{ color: "var(--muted)", marginTop: 16 }}>{mounted ? "Taking you to sign in…" : "Loading your wallet…"}</p></div>;
+    return <div className="main" style={{ textAlign: "center", paddingTop: 64 }}><div><Mascot mood="sleep" size={104} /></div><Wordmark size={34} /><p style={{ color: "var(--muted)", marginTop: 16 }}>{mounted ? "Taking you to sign in…" : "Loading your wallet…"}</p></div>;
   }
 
   return (
     <div className="shell">
       <aside className="sidebar" aria-label="App navigation">
-        <div className="brand"><Link href="/" aria-label="Lune7 home"><Wordmark size={27} /></Link></div>
+        <div className="brand" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <Mascot mood="wave" size={46} />
+          <Link href="/" aria-label="Lune7 home"><Wordmark size={27} /></Link>
+        </div>
         {NAV.map((item) => (
           <div key={item.href}>
             {item.group && <div className="side-group">{item.group}</div>}
@@ -70,6 +74,10 @@ export default function Shell({ children }: { children: ReactNode }) {
           </div>
         ))}
         <div style={{ marginTop: "auto", paddingTop: 22 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+            <Mascot mood="calm" size={48} />
+            <Sticker tone="lime" rotate={-3}>{IS_MOCK ? "Preview ☾" : "Live API"}</Sticker>
+          </div>
           <div className="banner banner-mint" style={{ margin: 0, fontSize: 13 }}>
             {IS_MOCK ? "Preview mode — demo data, no real money moves." : "Connected to the Lune7 API."}
           </div>
@@ -82,10 +90,17 @@ export default function Shell({ children }: { children: ReactNode }) {
 
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="topbar">
-          <Link href="/" aria-label="Lune7 home"><Wordmark size={23} /></Link>
-          <Link href="/app/notifications" className="icon-btn" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} style={{ position: "relative" }}>
-            ♪{unread > 0 && <span className="bottom-badge" style={{ top: -4, right: -4 }}>{unread}</span>}
+          <Link href="/" aria-label="Lune7 home" style={{ display: "flex", alignItems: "center", gap: 7 }}>
+            <Mascot mood="wave" size={34} /><Wordmark size={23} />
           </Link>
+          <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <Link href="/app/notifications" className="icon-btn" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} style={{ position: "relative" }}>
+              ♪{unread > 0 && <span className="bottom-badge" style={{ top: -4, right: -4 }}>{unread}</span>}
+            </Link>
+            <Link href="/app/profile" aria-label="Profile and settings" style={{ display: "grid", placeItems: "center", width: 42, height: 42, flex: "none", borderRadius: "50%", background: "var(--pastel-1)", border: "2px solid var(--outline)", boxShadow: "0 3px 0 rgba(6,63,46,.9)", overflow: "hidden" }}>
+              <Mascot mood="calm" size={36} />
+            </Link>
+          </span>
         </div>
         <main className="main">{children}</main>
       </div>

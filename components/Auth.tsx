@@ -3,24 +3,33 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Wordmark } from "./Logo";
+import { Mascot, Sticker, type MascotMood } from "./Mascot";
 import { Banner, Field } from "./ui";
 import { IS_MOCK, services } from "@/lib/services";
 import { DEMO_EMAIL, DEMO_OTP, DEMO_PIN } from "@/lib/services/mock";
 import { useAppState } from "./hooks";
 
-function AuthLayout({ step, children }: { step?: number; children: ReactNode }) {
+function AuthLayout({ step, mood = "wave", badge, children }: { step?: number; mood?: MascotMood; badge: string; children: ReactNode }) {
   return (
     <div className="auth-wrap">
       <aside className="auth-side">
         <Link href="/" aria-label="Lune7 home"><Wordmark size={28} reversed /></Link>
-        <div>
+        <div style={{ position: "relative", zIndex: 1 }}>
+          <div className="blob" aria-hidden style={{ width: 300, height: 300, background: "rgba(183,240,74,0.16)", top: -70, left: -90 }} />
+          <div style={{ position: "relative", display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginBottom: 22 }}>
+            <Mascot mood={mood} size={148} />
+            <span style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start", paddingBottom: 18 }}>
+              <Sticker tone="lime" rotate={-4}>Live status ●</Sticker>
+              <Sticker tone="gold" rotate={3}>Auto-refund ✓</Sticker>
+            </span>
+          </div>
           <h2>Money you can trace, from the first naira.</h2>
           <p style={{ marginTop: 18 }}>
             Live status on every transaction, fees before you confirm, and automatic
             refunds when a provider fails. That is the whole promise.
           </p>
         </div>
-        <p style={{ fontSize: 13, opacity: 0.8 }}>Preview build · demo data only · launching with licensed Nigerian partners</p>
+        <p style={{ fontSize: 13, opacity: 0.85, position: "relative", zIndex: 1 }}>Preview build · demo data only · launching with licensed Nigerian partners</p>
       </aside>
       <main className="auth-main">
         <div className="auth-box">
@@ -29,6 +38,12 @@ function AuthLayout({ step, children }: { step?: number; children: ReactNode }) 
               {[1, 2, 3, 4].map((i) => <span key={i} className={`step-bar${i <= step ? " done" : ""}`} />)}
             </div>
           )}
+          <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}>
+            <span aria-hidden style={{ display: "grid", placeItems: "center", width: 78, height: 78, flex: "none", borderRadius: "58% 42% 55% 45% / 48% 56% 44% 52%", background: "var(--pastel-1)", border: "2px solid var(--outline)", boxShadow: "0 4px 0 rgba(6,63,46,.9)" }}>
+              <Mascot mood={mood} size={64} />
+            </span>
+            <Sticker tone={step === 4 ? "gold" : "lime"} rotate={-3}>{badge}</Sticker>
+          </div>
           {children}
         </div>
       </main>
@@ -52,7 +67,7 @@ export function SignIn() {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout mood="wave" badge="Welcome back ☾">
       <h1>Welcome back</h1>
       <p className="sub">Sign in with your email and transaction PIN.</p>
       {IS_MOCK && <Banner>Demo account is prefilled — PIN is <strong>{DEMO_PIN}</strong>. Or create your own account below.</Banner>}
@@ -92,7 +107,7 @@ export function SignUp() {
   };
 
   return (
-    <AuthLayout step={1}>
+    <AuthLayout step={1} mood="wave" badge="Step 1 of 4 · Say hello">
       <h1>Create your account</h1>
       <p className="sub">Phone, email and date of birth first. We verify identity with BVN or NIN after — one verified identity per person, 18+ only.</p>
       <form onSubmit={submit}>
@@ -135,7 +150,7 @@ export function Otp() {
   };
 
   return (
-    <AuthLayout step={2}>
+    <AuthLayout step={2} mood="sleep" badge="Step 2 of 4 · One code">
       <h1>Check your phone</h1>
       <p className="sub">
         We sent a 6-digit code{state.pendingSignup ? <> to <strong>{state.pendingSignup.phone}</strong></> : ""}.
@@ -178,7 +193,7 @@ export function PinSetup() {
   };
 
   return (
-    <AuthLayout step={3}>
+    <AuthLayout step={3} mood="coin" badge="Step 3 of 4 · Keep it secret">
       <h1>Set your transaction PIN</h1>
       <p className="sub">Every money move asks for this PIN. Never share it — Lune7 staff will never ask for it.</p>
       <form onSubmit={submit}>
@@ -215,7 +230,7 @@ export function Kyc() {
   };
 
   return (
-    <AuthLayout step={4}>
+    <AuthLayout step={4} mood="celebrate" badge="Step 4 of 4 · Almost there">
       <h1>Verify your identity</h1>
       <p className="sub">
         BVN or NIN plus a liveness check raises your limits and unlocks cards and
@@ -231,6 +246,10 @@ export function Kyc() {
       </div>
       {done !== null ? (
         <>
+          <div style={{ textAlign: "center", marginBottom: 16 }}>
+            <Mascot mood="celebrate" size={96} />
+            <div style={{ marginTop: 6 }}><Sticker tone="lime" rotate={-3}>Verified ✓ Tier {done}</Sticker></div>
+          </div>
           <Banner tone="lime">Verified — you are now Tier {done}. Your limits just went up.</Banner>
           <button className="btn btn-block" onClick={() => router.push("/app")}>Go to my wallet →</button>
         </>
