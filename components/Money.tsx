@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { useAppState } from "./hooks";
 import { Banner, EmptyState, Field, PageHead, PinSheet, ProgressBar, Segmented, StatusPill, Toggle } from "./ui";
 import { dateTime, money, ngn, parseAmount } from "@/lib/format";
@@ -25,7 +25,7 @@ export function Pockets() {
                 <h2 style={{ fontSize: 20 }}>☾ {p.name}</h2>
                 <span style={{ fontWeight: 800, color: "var(--primary)" }}>{Math.min(100, Math.round((p.savedMinor / p.goalMinor) * 100))}%</span>
               </div>
-              <p style={{ fontSize: 28, fontWeight: 850, margin: "12px 0 4px" }}>{money(p.savedMinor, p.currency)}</p>
+              <p className="display-num" style={{ "--dn": "28px", margin: "12px 0 4px" } as CSSProperties}>{money(p.savedMinor, p.currency)}</p>
               <p style={{ color: "var(--muted)", marginBottom: 14 }}>of {money(p.goalMinor, p.currency)} goal · auto-save {p.autoPaused ? "paused" : p.autoSave}</p>
               <ProgressBar value={(p.savedMinor / p.goalMinor) * 100} label={`${p.name} progress`} />
             </Link>
@@ -117,7 +117,7 @@ export function PocketDetail({ id }: { id: string }) {
       {error && <Banner tone="error">{error}</Banner>}
       <section className="balance-card" aria-label="Pocket balance">
         <div className="balance-label">Saved so far · no interest, plainly</div>
-        <p style={{ fontSize: 48, fontWeight: 850, marginTop: 10 }}>{money(pocket.savedMinor, pocket.currency)}</p>
+        <p className="display-num" style={{ "--dn": "48px", marginTop: 10 } as CSSProperties}>{money(pocket.savedMinor, pocket.currency)}</p>
         <p style={{ color: "#bfe6d2", marginTop: 6 }}>of {money(pocket.goalMinor, pocket.currency)} goal · {pct}% there</p>
         <div style={{ marginTop: 18, position: "relative", zIndex: 1 }}>
           <ProgressBar value={pct} label={`${pocket.name} progress`} />
@@ -168,7 +168,7 @@ export function Splits() {
                   <h2 style={{ fontSize: 20 }}>{s.title}</h2>
                   <StatusPill status={s.status} />
                 </div>
-                <p style={{ fontSize: 28, fontWeight: 850, margin: "12px 0 4px" }}>{money(s.totalMinor, "NGN")}</p>
+                <p className="display-num" style={{ "--dn": "28px", margin: "12px 0 4px" } as CSSProperties}>{money(s.totalMinor, "NGN")}</p>
                 <p style={{ color: "var(--muted)", marginBottom: 14 }}>
                   {paid} of {s.members.length} friends paid · {money(Math.round(s.totalMinor / (s.members.length + 1)), "NGN")} each
                 </p>
@@ -267,7 +267,7 @@ export function SplitDetail({ id }: { id: string }) {
       {notice && <Banner tone="lime">{notice}</Banner>}
       <section className="card">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 10 }}>
-          <p style={{ fontSize: 36, fontWeight: 850 }}>{money(split.totalMinor, "NGN")}</p>
+          <p className="display-num" style={{ "--dn": "36px" } as CSSProperties}>{money(split.totalMinor, "NGN")}</p>
           <StatusPill status={split.status} />
         </div>
         <p style={{ color: "var(--muted)", margin: "8px 0 16px" }}>
@@ -330,7 +330,7 @@ export function Shop() {
           <div className="grid grid-3">
             {items.map((g) => (
               <Link key={g.id} href={`/app/shop/${g.id}`} className="card" style={{ color: "var(--ink)", display: "block" }} aria-label={`View ${g.name}`}>
-                <div style={{ background: "var(--mint)", borderRadius: 18, height: 140, display: "grid", placeItems: "center", fontSize: 64, color: "var(--primary)", marginBottom: 16 }} aria-hidden>{g.glyph}</div>
+                <div className="glyph-box" aria-hidden>{g.glyph}</div>
                 <p style={{ fontWeight: 750, fontSize: 17 }}>{g.name}</p>
                 <p style={{ color: "var(--muted)", fontSize: 14, margin: "5px 0 10px" }}>{g.tag} · {g.stock}</p>
                 <p style={{ fontSize: 21, fontWeight: 850 }}>{ngn(g.priceMinor)}</p>
@@ -365,9 +365,9 @@ export function ProductDetail({ id }: { id: string }) {
       <PageHead title={product.name} action={<Link href="/app/shop" className="btn btn-ghost btn-sm">← Shop</Link>} />
       {error && <Banner tone="error">{error}</Banner>}
       <div className="grid grid-2" style={{ alignItems: "start" }}>
-        <div style={{ background: "var(--mint)", borderRadius: 28, minHeight: 320, display: "grid", placeItems: "center", fontSize: 150, color: "var(--primary)" }} aria-hidden>{product.glyph}</div>
+        <div className="glyph-hero" aria-hidden>{product.glyph}</div>
         <section className="card">
-          <p style={{ fontSize: 34, fontWeight: 850 }}>{ngn(product.priceMinor)}</p>
+          <p className="display-num" style={{ "--dn": "34px" } as CSSProperties}>{ngn(product.priceMinor)}</p>
           <p style={{ color: "var(--muted)", margin: "8px 0 16px", lineHeight: 1.6 }}>{product.blurb}</p>
           <div className="kv"><span>Availability</span><span>{product.stock}</span></div>
           <div className="kv"><span>Delivery</span><span>2–4 working days · free in Lagos</span></div>
@@ -433,7 +433,7 @@ export function OrderDetail({ id }: { id: string }) {
       {notice && <Banner tone="lime">{notice}</Banner>}
       <section className="card">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 10 }}>
-          <p style={{ fontSize: 32, fontWeight: 850 }}>{ngn(order.priceMinor)}</p>
+          <p className="display-num" style={{ "--dn": "32px" } as CSSProperties}>{ngn(order.priceMinor)}</p>
           <StatusPill status={order.status} />
         </div>
         <div className="kv" style={{ marginTop: 12 }}><span>Reference</span><span>{order.reference}</span></div>
@@ -498,7 +498,7 @@ export function Referrals() {
       {notice && <Banner tone="lime">{notice}</Banner>}
       <section className="balance-card" aria-label="Your referral code">
         <div className="balance-label">Your referral code</div>
-        <p style={{ fontSize: 46, fontWeight: 850, letterSpacing: "0.04em", marginTop: 10 }}>{code}</p>
+        <p className="display-num" style={{ "--dn": "46px", letterSpacing: "0.04em", marginTop: 10 } as CSSProperties}>{code}</p>
         <p style={{ color: "#bfe6d2", marginTop: 6, wordBreak: "break-all" }}>{link}</p>
         <div className="balance-actions">
           <button type="button" className="btn btn-lime btn-sm" onClick={share}>{copied ? "Copied ✓" : "Share invite"}</button>
@@ -560,7 +560,7 @@ export function Rewards() {
       <div className="grid grid-2" style={{ alignItems: "start" }}>
         <section className="balance-card" aria-label="Points balance">
           <div className="balance-label">★ Points balance</div>
-          <p style={{ fontSize: 52, fontWeight: 850, marginTop: 10 }}>{state.rewardsPoints.toLocaleString()}</p>
+          <p className="display-num" style={{ "--dn": "52px", marginTop: 10 } as CSSProperties}>{state.rewardsPoints.toLocaleString()}</p>
           <p style={{ color: "#bfe6d2", marginTop: 6 }}>Worth {money(valueMinor, "NGN")} · ₦10 per 100 points · minimum 1,000 to redeem</p>
           <div className="balance-actions">
             <button type="button" className="btn btn-lime btn-sm" disabled={state.rewardsPoints < 1000} onClick={() => setPinOpen(true)}>

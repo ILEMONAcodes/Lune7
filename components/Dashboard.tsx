@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { useAppState } from "./hooks";
 import { Amount, Banner, EmptyState, Field, PageHead, PinSheet, SlideToConfirm, TxRow, useCountdown } from "./ui";
 import { money, ngn, parseAmount, usdFull } from "@/lib/format";
@@ -48,7 +48,7 @@ export function Dashboard() {
           </span>
         </div>
         <div style={{ marginTop: 14, position: "relative", zIndex: 1 }}>
-          {hidden ? <span className="amount" style={{ fontSize: 52, color: "#fff" }}>••••••</span>
+          {hidden ? <span className="amount" style={{ "--amt": "52px", color: "#fff" } as CSSProperties}>••••••</span>
             : <Amount minor={wallet.balanceMinor - wallet.heldMinor} currency={currency} size={52} light />}
         </div>
         <p style={{ color: "#bfe6d2", fontSize: 14, marginTop: 8, position: "relative", zIndex: 1 }}>
@@ -101,7 +101,7 @@ export function Dashboard() {
           </section>
           <section className="card" aria-label="Rewards and referrals">
             <div className="section-title" style={{ marginTop: 0 }}><h2>Rewards</h2><Link href="/app/rewards">Open →</Link></div>
-            <p style={{ fontSize: 30, fontWeight: 800 }}>{state.rewardsPoints.toLocaleString()} <span style={{ fontSize: 15, color: "var(--muted)", fontWeight: 600 }}>points</span></p>
+            <p className="display-num" style={{ "--dn": "30px" } as CSSProperties}>{state.rewardsPoints.toLocaleString()} <span style={{ fontSize: 15, color: "var(--muted)", fontWeight: 600 }}>points</span></p>
             <p style={{ color: "var(--muted)", marginTop: 6, lineHeight: 1.55 }}>
               Invite friends with code <strong>{state.user?.referralCode}</strong> — ₦1,000 each after their KYC and first transaction.{" "}
               <Link href="/app/referrals" style={{ fontWeight: 700 }}>Referrals →</Link>

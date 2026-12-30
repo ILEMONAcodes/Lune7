@@ -262,8 +262,8 @@ export function Brand() {
           down as a two-tone tail. The wordmark is title case <strong>Lune7</strong> — never all caps.
         </p>
         <div className="grid grid-2" style={{ marginBottom: 20 }}>
-          <div className="card" style={{ display: "grid", placeItems: "center", padding: 48 }}><Wordmark size={52} /></div>
-          <div className="card" style={{ display: "grid", placeItems: "center", padding: 48, background: "var(--deep)", borderColor: "transparent" }}>
+          <div className="card brand-lockup"><Wordmark size={52} /></div>
+          <div className="card brand-lockup" style={{ background: "var(--deep)", borderColor: "transparent" }}>
             <Wordmark size={52} reversed />
           </div>
         </div>

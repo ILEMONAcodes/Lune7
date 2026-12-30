@@ -21,7 +21,12 @@ button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--vivid); outline-offset: 2px; border-radius: 8px; }
 h1, h2, h3 { letter-spacing: -0.02em; margin: 0; }
 p { margin: 0; }
-.amount { font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.amount { font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.05; font-size: var(--amt, 40px); }
+.amount-cents { font-size: 0.55em; }
+.display-num { font-weight: 850; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; font-size: var(--dn, 32px); }
+.sentence-head { font-size: 26px; line-height: 1.35; }
+.glyph-box { background: var(--mint); border-radius: 18px; height: 140px; display: grid; place-items: center; font-size: 64px; color: var(--primary); margin-bottom: 16px; }
+.glyph-hero { background: var(--mint); border-radius: 28px; min-height: 320px; display: grid; place-items: center; font-size: 150px; color: var(--primary); }
 .amount-cents { color: var(--muted); font-weight: 700; }
 .wordmark { display: inline-flex; align-items: center; gap: 0.32em; font-weight: 800; letter-spacing: -0.04em; }
 .app-icon { display: inline-grid; place-items: center; background: var(--deep); }
@@ -250,6 +255,7 @@ p { margin: 0; }
 .tl-item h4 { margin: 2px 0 3px; font-size: 15px; }
 .tl-item p { color: var(--muted); font-size: 13px; }
 
+.brand-lockup { display: grid; place-items: center; padding: 48px; }
 .qr { width: 190px; height: 190px; margin: 0 auto; display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px; background: #fff; padding: 12px; border-radius: 20px; border: 2px solid var(--mint); }
 .qr i { background: var(--deep); border-radius: 2px; }
 .qr i.off { background: transparent; }
@@ -277,11 +283,138 @@ p { margin: 0; }
   .landing-links { display: none; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
 }
+/* ---- Mobile proportion scale (≤640px) ----
+   One rhythm: 16px page gutter, 12px grid gaps, 16px card padding,
+   type steps 24 / 20 / 17 / 15 / 13.5, fluid display amounts. */
 @media (max-width: 640px) {
-  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-  .grid-keep-2 { grid-template-columns: repeat(2, 1fr); }
-  .otp-input { width: 46px; height: 58px; }
-  .balance-card { padding: 22px; }
+  body { font-size: 15px; }
+  .main { padding: 18px 16px calc(104px + env(safe-area-inset-bottom)); }
+  .topbar { padding: 10px 16px; }
+  .topbar .wordmark { font-size: 21px !important; }
+
+  /* Type scale */
+  .page-head { gap: 12px; margin-bottom: 16px; flex-wrap: nowrap; align-items: flex-start; }
+  .page-head > div { flex: 1; min-width: 0; }
+  .page-head > a, .page-head > button { flex: none; margin-top: 2px; }
+  .section-title a { padding: 8px 0 8px 12px; margin: -8px 0; }
+  .page-head h1 { font-size: 24px; line-height: 1.15; }
+  .page-head p { font-size: 14.5px; line-height: 1.5; margin-top: 4px; }
+  .section-title { margin: 22px 0 10px; }
+  .section-title h2 { font-size: 17px; }
+  .amount { font-size: min(var(--amt, 40px), 10.2vw); }
+  .display-num { font-size: min(var(--dn, 32px), 9.2vw); }
+  .sentence-head { font-size: 21px; }
+  .input-amount { font-size: 27px; padding: 14px; }
+
+  /* Grids collapse to compact pairs, not full-width slabs */
+  .grid { gap: 12px; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-3, .grid-4, .grid-keep-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-2:has(> .action-tile), .grid-2:has(> button.action-tile) { grid-template-columns: repeat(2, 1fr); }
+  .grid-3:has(> .feature-card) { grid-template-columns: 1fr; }
+  .cards-grid { grid-template-columns: 1fr; }
+
+  /* Cards, tiles, rows */
+  .card { padding: 16px; border-radius: 20px; }
+  .action-tile { padding: 15px; border-radius: 20px; gap: 6px; font-size: 15px; }
+  .action-tile .tile-icon { width: 38px; height: 38px; border-radius: 12px; font-size: 18px; }
+  .action-tile small { font-size: 12.5px; line-height: 1.4; }
+  .feature-card { padding: 20px; border-radius: 22px; }
+  .feature-card .tile-icon { width: 42px; height: 42px; font-size: 20px; margin-bottom: 12px; }
+  .feature-card h3 { font-size: 17px; }
+  .feature-card p { font-size: 14px; }
+  .tx-row { gap: 11px; padding: 11px 2px; }
+  .tx-icon { width: 40px; height: 40px; font-size: 17px; }
+  .tx-title { font-size: 14.5px; }
+  .tx-detail { font-size: 12.5px; }
+  .tx-amount { font-size: 14.5px; }
+  .kv { padding: 9px 0; font-size: 14px; gap: 12px; }
+  .empty { padding: 32px 16px; border-radius: 20px; }
+  .empty-moon { font-size: 34px; }
+  .banner { padding: 12px 14px; font-size: 13.5px; margin: 10px 0; border-radius: 14px; }
+
+  /* Balance + purpose cards */
+  .balance-card { padding: 20px; border-radius: 24px; }
+  .balance-card::after { font-size: 130px; top: -30px; }
+  .balance-label { font-size: 13px; }
+  .balance-actions { margin-top: 16px; gap: 8px; display: grid; grid-template-columns: 1.25fr 1.1fr 0.85fr; }
+  .balance-actions .btn { padding: 11px 6px; font-size: 13.5px; white-space: nowrap; min-height: 46px; }
+  .wallet-pill { padding: 7px 13px; font-size: 12.5px; min-height: 38px; }
+  .purpose-card { padding: 18px; border-radius: 22px; min-height: 168px; }
+  .card-chip { width: 36px; height: 26px; }
+  .card-number { font-size: 14px; letter-spacing: 0.1em; }
+
+  /* Controls: ≥44px targets, calmer size */
+  .btn { padding: 12px 22px; font-size: 15px; min-height: 48px; }
+  .btn-sm { padding: 9px 16px; font-size: 13.5px; min-height: 40px; }
+  .icon-btn { width: 40px; height: 40px; }
+  .chip { padding: 9px 15px; font-size: 13.5px; min-height: 40px; }
+  .segmented { max-width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .segmented::-webkit-scrollbar { display: none; }
+  .seg { padding: 8px 12px; font-size: 13.5px; min-height: 40px; white-space: nowrap; }
+  .input, select.input, textarea.input { padding: 12px 14px; border-radius: 14px; }
+  .field { margin-bottom: 14px; }
+  .field-label { font-size: 13.5px; margin-bottom: 6px; }
+  .slide-track { height: 58px; }
+  .slide-thumb { width: 50px; height: 50px; font-size: 21px; }
+  .slide-label { font-size: 15px; }
+
+  /* Sheets + PIN fit the viewport, safe-area aware */
+  .sheet { padding: 10px 18px calc(22px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; }
+  .sheet-head h2 { font-size: 19px; }
+  .sheet-sub { font-size: 14px; }
+  .pin-dots { gap: 14px; margin: 14px 0 4px; font-size: 25px; }
+  .pin-pad { gap: 8px; max-width: 300px; margin-top: 12px; }
+  .pin-key { padding: 14px 0; font-size: 21px; border-radius: 15px; min-height: 56px; }
+
+  /* Bottom nav: slimmer, content clears it */
+  .bottom-nav { left: 12px; right: 12px; padding: 6px; }
+  .bottom-link { padding: 7px 2px 6px; font-size: 10.5px; min-height: 52px; justify-content: center; }
+  .bottom-link .b-icon { font-size: 18px; }
+
+  /* Landing */
+  .landing-nav { padding: 12px 16px; gap: 10px; }
+  .landing-nav .wordmark { font-size: 21px !important; }
+  .landing-nav .btn { padding: 10px 16px; font-size: 14px; min-height: 42px; }
+  .hero { padding: 30px 18px 44px; gap: 36px; }
+  .hero h1 { font-size: 37px; line-height: 1.06; }
+  .hero p.lead { font-size: 16px; line-height: 1.55; margin: 16px 0 24px; }
+  .hero-ctas .btn { flex: 1 1 auto; }
+  .hero-phone { border-radius: 36px; padding: 10px; max-width: 340px; }
+  .hero-screen { border-radius: 28px; padding: 18px 16px; min-height: 0; }
+  .hero-sticker { padding: 8px 14px; font-size: 13.5px; }
+  .hero-screen .amount { font-size: min(var(--amt, 38px), 8.6vw); }
+  .brand-lockup { padding: 30px 16px; }
+  .brand-lockup .wordmark { font-size: 40px !important; }
+  .section { padding: 44px 18px; }
+  .section h2 { font-size: 27px; line-height: 1.15; }
+  .section .section-sub { font-size: 15.5px; margin: 12px 0 26px; }
+  .faq-q { font-size: 16px; padding: 18px 2px; }
+  .faq-a { font-size: 14.5px; }
+  .footer { padding: 44px 18px 30px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 26px; }
+
+  /* Auth: top-anchored, no cavernous gaps */
+  .auth-main { padding: 40px 20px 32px; align-items: flex-start; }
+  .auth-box h1 { font-size: 26px; }
+  .auth-box .sub { font-size: 14.5px; margin-bottom: 20px; }
+  .steps { margin-bottom: 20px; }
+  .otp-row { gap: 7px; }
+  .auth-box { width: 100%; max-width: 440px; min-width: 0; }
+  .otp-input { flex: 1 1 0; width: 0; min-width: 0; height: 56px; font-size: 23px; border-radius: 14px; padding: 0; }
+
+  /* Charts, glyphs, QR */
+  .bars { height: 150px; gap: 7px; }
+  .glyph-box { height: 104px; font-size: 46px; border-radius: 15px; margin-bottom: 12px; }
+  .glyph-hero { min-height: 220px; font-size: 104px; border-radius: 22px; }
+  .qr { width: 168px; height: 168px; }
+  .timeline .tl-item { padding-bottom: 18px; }
+}
+@media (max-width: 380px) {
+  .page-head h1 { font-size: 22px; }
+  .hero h1 { font-size: 34px; }
+  .balance-actions .btn { padding: 10px 4px; font-size: 12.5px; }
+  .action-tile { padding: 13px; font-size: 14px; }
   .footer-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

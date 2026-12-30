@@ -43,7 +43,7 @@ export function Cards() {
         <EmptyState title="No cards yet" body="Create your first purpose card — subscriptions are a great place to start — and fund it from your USD wallet."
           action={<Link href="/app/cards/new" className="btn btn-sm">Create a card</Link>} />
       ) : (
-        <div className="grid grid-3">
+        <div className="grid grid-3 cards-grid">
           {state.cards.map((card) => (
             <div key={card.id}>
               <Link href={`/app/cards/${card.id}`} aria-label={`Open ${card.label} card`} style={{ display: "block" }}>

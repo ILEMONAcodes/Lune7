@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { useAppState } from "./hooks";
 import { Banner, EmptyState, Field, PageHead, PinSheet, ProgressBar, StatusPill, Toggle, useCountdown } from "./ui";
 import { dateTime, money, ngn, parseAmount, usdFull } from "@/lib/format";
@@ -278,7 +278,7 @@ export function TradeDetail({ id }: { id: string }) {
       <PageHead title={`${trade.brand} gift card sale`} action={<Link href="/app/gift-cards" className="btn btn-ghost btn-sm">← Gift cards</Link>} />
       <section className="card">
         <div style={{ textAlign: "center", paddingBottom: 18 }}>
-          <p style={{ fontSize: 40, fontWeight: 850 }}>{money(trade.payoutMinor, "NGN")}</p>
+          <p className="display-num" style={{ "--dn": "40px" } as CSSProperties}>{money(trade.payoutMinor, "NGN")}</p>
           <p style={{ color: "var(--muted)", marginTop: 6 }}>${trade.faceMinor / 100} at locked ₦{trade.rate.toLocaleString()}/$</p>
           <div style={{ marginTop: 12 }}><StatusPill status={trade.status} /></div>
           {trade.status === "in-review" && <Banner>A reviewer is verifying this code. Most trades finish within minutes — we will notify you either way.</Banner>}
@@ -318,7 +318,7 @@ export function Rates() {
       <div className="grid grid-2" style={{ alignItems: "start" }}>
         <section className="balance-card" aria-label="USD NGN rate">
           <div className="balance-label">USD / NGN · indicative preview rate</div>
-          <p style={{ fontSize: 52, fontWeight: 850, marginTop: 12, fontVariantNumeric: "tabular-nums" }}>
+          <p className="display-num" style={{ "--dn": "52px", marginTop: 12, fontVariantNumeric: "tabular-nums" } as CSSProperties}>
             ₦{live.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </p>
           <p style={{ color: "#bfe6d2", marginTop: 8 }}>Conversions lock this rate inside an expiring quote, fee included.</p>

@@ -95,7 +95,7 @@ export function Send() {
       {step === "amount" && (
         <section className="card">
           <Banner tone="lime">✓ {name} · {bank} ····{account.slice(-4)} — name verified with the receiving bank.</Banner>
-          <h2 style={{ fontSize: 26, lineHeight: 1.35, margin: "10px 0 20px" }} aria-live="polite">
+          <h2 className="sentence-head" style={{ margin: "10px 0 20px" }} aria-live="polite">
             Send <span style={{ color: "var(--primary)" }}>{amountMinor > 0 ? ngn(amountMinor) : "₦…"}</span> to {name.split(" ")[0]}
             {purpose ? <> for <span style={{ color: "var(--primary)" }}>{purpose}</span></> : ""}?
           </h2>
@@ -132,7 +132,7 @@ export function Send() {
 
       {step === "review" && (
         <section className="card">
-          <h2 style={{ fontSize: 26, lineHeight: 1.35, marginBottom: 18 }}>
+          <h2 className="sentence-head" style={{ marginBottom: 18 }}>
             Send {ngn(amountMinor)} to {name}{purpose ? ` for ${purpose}` : ""}?
           </h2>
           <div className="kv"><span>Recipient</span><span>{name}</span></div>

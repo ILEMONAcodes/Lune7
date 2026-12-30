@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { moneyParts, signed, timeAgo } from "@/lib/format";
 import type { Currency, Transaction, TxStatus } from "@/lib/domain";
 
 export function Amount({ minor, currency = "NGN", size = 40, light = false }: { minor: number; currency?: Currency; size?: number; light?: boolean }) {
   const { main, cents } = moneyParts(minor, currency);
   return (
-    <span className="amount" style={{ fontSize: size, color: light ? "#fff" : undefined }}>
-      {main}<span className="amount-cents" style={{ fontSize: size * 0.55, color: light ? "#9fd8bb" : undefined }}>{cents}</span>
+    <span className="amount" style={{ "--amt": `${size}px`, color: light ? "#fff" : undefined } as CSSProperties}>
+      {main}<span className="amount-cents" style={{ color: light ? "#9fd8bb" : undefined }}>{cents}</span>
     </span>
   );
 }
