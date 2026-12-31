@@ -233,6 +233,12 @@ export default function Landing() {
               </div>
               <small>Preview build with demo data — no real money moves yet.</small>
             </div>
+            <div className="lp-hero-poster-foot" aria-hidden="true">
+              <span>Naira + USD wallet</span>
+              <span>Bills</span>
+              <span>Dollar cards</span>
+              <span>Gift cards + eSIM</span>
+            </div>
             <a className="lp-scroll-cue" href="#why" aria-label="Scroll to why Lune7">Scroll <span aria-hidden="true">↓</span></a>
           </div>
         </section>

@@ -1270,3 +1270,100 @@ h1,h2,h3{font-weight:850;letter-spacing:-.035em;}
 @media (max-width:820px){
   .lp-float-refund{bottom:16%}
 }
+
+/* ============================================================
+   LANDING V4 — desktop recomposition (Solomon: mobile cool,
+   desktop disorganised). Root cause: hero positions were in
+   vw while type/phone sizes cap out, so wide or short
+   viewports collided (TRACE over phone, underline slashing
+   phone/face, stickers buried, dead bottom-left).
+   Fix: one stage unit --u = min(1vw, 1.6vh, 14.4px); every
+   hero element sized/placed in --u inside a centred stage
+   (max 1440, matching .lp-wrap), so the poster composition
+   is identical proportions at 1024–1920, any height.
+   Desktop only (>=821px); mobile rules untouched.
+   ============================================================ */
+.lp-hero-poster-foot{display:none}
+@media (min-width:821px){
+  .lp-header{left:50%;right:auto;width:min(1404px,calc(100vw - 36px));transform:translateX(-50%)}
+  .lp-hero-sticky{--u:min(1vw,1.6vh,14.4px);--ox:calc((100vw - 100*var(--u))/2)}
+  .lp-hero-sticky::before{right:calc(var(--ox) - 8*var(--u));top:calc(1*var(--u));font-size:calc(34*var(--u))}
+  .lp-hero-tag{left:calc(var(--ox) + 4*var(--u));top:calc(7.4*var(--u))}
+  .lp-hero-title{left:calc(var(--ox) + 2.2*var(--u));right:auto;top:calc(11.2*var(--u));
+    font-size:calc(14.2*var(--u));
+    transform:translate(calc(var(--lp-hero)*-.4*var(--u)),calc(var(--lp-hero)*-2.2*var(--u)))
+      scale(calc(1 - var(--lp-hero)*.42),calc(.94 - var(--lp-hero)*.3))}
+  .lp-hero-title em::after{left:1%;right:11%;bottom:-.03em;height:.06em}
+  .lp-hero-character{width:calc(43*var(--u));right:calc(var(--ox) - 10*var(--u));
+    bottom:calc(-11.5*var(--u) + var(--lp-hero)*2*var(--u));
+    transform:translate(calc(var(--lp-hero)*3.5*var(--u)),calc(3*var(--u) - var(--lp-hero)*6*var(--u)))
+      scale(calc(1 + var(--lp-hero)*.15)) rotate(-2deg)}
+  .lp-hero-phone-wrap{width:calc(21.5*var(--u));right:calc(var(--ox) + 30*var(--u));
+    bottom:calc(-19*var(--u) + var(--lp-hero)*4*var(--u));
+    transform:translate(calc(var(--lp-hero)*-3*var(--u)),calc(1.8*var(--u) - var(--lp-hero)*8*var(--u)))
+      rotate(calc(6deg - var(--lp-hero)*3.5deg))}
+  .lp-float-live{left:-52%;top:16%}
+  .lp-float-refund{left:auto;right:-58%;bottom:calc(46% + var(--lp-hero)*6%)}
+  .lp-hero-burst{left:auto;right:-42%;bottom:calc(44% + var(--lp-hero)*16%);
+    width:calc(7.6*var(--u));height:calc(7.6*var(--u))}
+  .lp-hero-burst span{font-size:calc(1.05*var(--u));max-width:calc(4.6*var(--u))}
+  .lp-hero-reveal{left:calc(var(--ox) + 4.2*var(--u));width:calc(38*var(--u));bottom:calc(4.2*var(--u))}
+  .lp-hero-reveal p{font-size:calc(1.82*var(--u))}
+  .lp-scroll-cue{left:calc(var(--ox) + 4.2*var(--u));bottom:calc(1.5*var(--u))}
+  .lp-hero-poster-foot{position:absolute;z-index:7;display:flex;flex-wrap:wrap;gap:10px;
+    left:calc(var(--ox) + 4.2*var(--u));bottom:calc(4.8*var(--u));max-width:calc(42*var(--u));
+    opacity:clamp(0,calc(1 - var(--lp-hero)*2.4),1);pointer-events:none}
+  .lp-hero-poster-foot span{padding:9px 16px;border:2px solid rgba(255,246,233,.55);border-radius:999px;
+    color:var(--lp-cream);font-size:14px;font-weight:900;letter-spacing:.02em;background:rgba(6,63,46,.35)}
+  /* Confetti: four pieces, placed in empty stage zones only */
+  .lp-confetti i:nth-child(1){top:14.5%;left:calc(var(--ox) + 54*var(--u))}
+  .lp-confetti i:nth-child(2){top:12%;left:calc(var(--ox) + 90*var(--u))}
+  .lp-confetti i:nth-child(3){top:auto;right:auto;bottom:26%;left:calc(var(--ox) + 6*var(--u))}
+  .lp-confetti i:nth-child(4){top:auto;bottom:13%;left:calc(var(--ox) + 40*var(--u))}
+  .lp-confetti i:nth-child(n+5){display:none}
+  /* Showcase: character reads as a figure behind the phones,
+     not a stray fragment at the section edge */
+  .lp-showcase-character{right:-3vw;bottom:-13vw;width:min(44vw,620px)}
+  /* Final: burst clear of phone screen and Lune's face */
+  .lp-final-burst{right:-30%;top:10%}
+  /* Numbers: even columns so 3 days / 24/7 never crowd */
+  .lp-number-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .lp-number strong{white-space:nowrap}
+}
+@media (min-width:821px) and (max-width:1120px){
+  .lp-nav{gap:20px;font-size:15px}
+  .lp-showcase-character{right:-14vw;bottom:-20vw;width:min(58vw,560px)}
+}
+/* V4.1 tablet/short-height polish from screenshot comparison */
+@media (min-width:821px){
+  .lp-hero-tag{top:max(calc(7.4*var(--u)),96px)}
+  .lp-hero-title{top:max(calc(11.2*var(--u)),150px)}
+  .lp-confetti i:nth-child(3){bottom:42%;left:calc(var(--ox) + 3*var(--u))}
+  .lp-confetti i:nth-child(4){display:none}
+}
+@media (min-width:821px) and (max-width:1120px){
+  .lp-hero-character{right:calc(var(--ox) - 17*var(--u))}
+}
+@media (min-width:821px) and (max-width:1120px){
+  .lp-hero-character{width:calc(40*var(--u));right:calc(var(--ox) - 15*var(--u))}
+  .lp-float-refund{background:var(--lp-lime)}
+  .lp-hero-burst{bottom:calc(50% + var(--lp-hero)*10%)}
+}
+/* V4.2: refund pill had top (v3 tablet) + bottom (v4) = stretched;
+   tablet reveal copy clear of Live-status sticker and wave */
+@media (min-width:821px){
+  .lp-float-refund{top:auto}
+  .lp-confetti i:nth-child(3){bottom:48%}
+}
+@media (min-width:821px) and (max-width:1120px){
+  .lp-hero-reveal{width:calc(34*var(--u));bottom:calc(7*var(--u))}
+  .lp-hero-reveal p{font-size:calc(1.75*var(--u))}
+}
+/* V4.3 mid-scroll: burst/refund travel at different rates so
+   they never converge; scroll cue fades before copy arrives */
+@media (min-width:821px){
+  .lp-hero-burst{bottom:calc(52% + var(--lp-hero)*8%)}
+  .lp-float-refund{bottom:calc(42% + var(--lp-hero)*10%)}
+  .lp-scroll-cue{opacity:clamp(0,calc(1 - var(--lp-hero)*3),1)}
+  .lp-confetti i:nth-child(3){bottom:54%;left:calc(var(--ox) + 1.5*var(--u))}
+}
